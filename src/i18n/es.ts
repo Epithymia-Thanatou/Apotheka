@@ -210,6 +210,7 @@ const es: Record<string, string> = {
   'regular ·': 'regular ·',
   'Series': 'Series',
   'Manga': 'Manga',
+  'Comics': 'Cómics',
   'book': 'libro',
   'game': 'juego',
   'games': 'juegos',

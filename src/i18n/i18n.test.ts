@@ -77,11 +77,10 @@ describe('dictionaries', () => {
 describe('library order', () => {
   it('stays alphabetical in the interface language', async () => {
     const { CATEGORIES } = await import('../categories')
-    expect(CATEGORIES.map((c) => c.label).slice(0, 4)).toEqual(['Anime', 'Board Games', 'Books', 'Donghua'])
+    expect(CATEGORIES.map((c) => c.label).slice(0, 4)).toEqual(['Anime', 'Board Games', 'Books', 'Comics'])
     setLanguage('es')
     expect(CATEGORIES.map((c) => c.label)).toEqual([
-      'Anime', 'Cartas Coleccionables', 'Cómics Occidentales', 'Donghua', 'Figuras', 'Juegos', 'Juegos de Mesa', 'Libros', 'Manga',
-      'Música', 'Novelas Ligeras', 'Novelas Visuales', 'Películas', 'Series',
+      'Anime', 'Cartas Coleccionables', 'Cómics', 'Cómics Occidentales', 'Donghua', 'Figuras', 'Juegos', 'Juegos de Mesa', 'Libros', 'Música', 'Novelas Ligeras', 'Novelas Visuales', 'Películas', 'Series',
     ])
     setLanguage('en')
     expect(CATEGORIES[2].label).toBe('Books')

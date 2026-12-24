@@ -1,3 +1,5 @@
+import { ALL_COMIC_TYPES, COMIC_TYPE_LABELS } from './utils/comicTypes'
+import type { ComicType } from './types/items'
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy } from 'react'
 import { cardSizeOf, cardSizeStyle, cardZoomStep } from './app/cardSize'
 import LockScreen from './components/LockScreen'
@@ -324,6 +326,7 @@ function App() {
   const [filterTags, setFilterTags] = useState<string[]>([])
   const [filterStatus, setFilterStatus] = useState<GameStatus[]>([])
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [comicTypes, setComicTypes] = useState<ComicType[]>(ALL_COMIC_TYPES)
   const customStatusMap = useMemo(() => settings.customStatuses ?? {}, [settings.customStatuses])
   const [filterPlatforms, setFilterPlatforms] = useState<Platform[]>([])
   const [filterGenres, setFilterGenres] = useState<string[]>([])
@@ -590,6 +593,12 @@ function App() {
     ? (activeCollection.itemIds.map((id) => itemsInCategory.find((i) => i.id === id)).filter(Boolean) as Item[])
     : itemsInCategory
 
+  const matchesComicType = (i: Item) => activeCategory !== 'manga' || comicTypes.includes((i as { comicType?: ComicType }).comicType ?? 'manga')
+  const typedItems = itemsInCategory.filter(matchesComicType)
+  const toggleComicType = (type: ComicType) => setComicTypes((prev) => {
+    if (!prev.includes(type)) return [...prev, type]
+    return prev.length > 1 ? prev.filter((x) => x !== type) : prev
+  })
   const showFolderListing = subView === 'groups' && !activeCollectionId
   const availableTags = getUniqueTags(scopedItems)
   const availablePlatforms = Array.from(new Set(scopedItems.flatMap((i) => i.platforms || [])))
@@ -610,12 +619,13 @@ function App() {
         const own = statusFilter.startsWith('custom:') ? statusFilter.slice(7) : null
         filtered = filtered.filter((it) => own ? activeCustomStatus(it, customStatusMap)?.id === own : getUniversalStatusValue(it) === statusFilter)
       }
+      filtered = filtered.filter(matchesComicType)
       if (!activeSmartList) return filtered
       return filtered.filter((it) => matchesSmartList(it, activeSmartList))
     },
-    [scopedItems, search, filterTags, filterStatus, statusFilter, customStatusMap, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList],
+    [scopedItems, search, filterTags, filterStatus, statusFilter, customStatusMap, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList, activeCategory, comicTypes],
   )
-  const listViewKey = [activeCategory, activeCollectionId, search, sortBy, statusFilter, minRating, groupBy, layout, activeSmartList?.id, filterTags.join(), filterStatus.join(), filterPlatforms.join(), filterGenres.join()].join('|')
+  const listViewKey = [activeCategory, activeCollectionId, search, sortBy, statusFilter, minRating, groupBy, layout, activeSmartList?.id, filterTags.join(), filterStatus.join(), filterPlatforms.join(), filterGenres.join(), comicTypes.join()].join('|')
   const progressiveList = useProgressiveList(visibleItems.length, listViewKey)
 
   const editingItem = items.find((i) => i.id === editingId) || null
@@ -656,7 +666,7 @@ function App() {
     setSuggestedTags([])
   }
 
-  const resetListControls = () => { setSearch(''); setFilterTags([]); setFilterStatus([]); setStatusFilter(null); setFilterPlatforms([]); setFilterGenres([]) }
+  const resetListControls = () => { setSearch(''); setFilterTags([]); setFilterStatus([]); setStatusFilter(null); setFilterPlatforms([]); setFilterGenres([]); setComicTypes(ALL_COMIC_TYPES) }
 
   const handleAddArtist = (name: string) => {
     setMusicArtists((prev) => [...prev, { id: crypto.randomUUID(), name, createdAt: Date.now() }])
@@ -1685,10 +1695,10 @@ function App() {
     const options = getUniversalStatusOptions(activeCategory)
     if (options.length === 0) return []
     return [
-      { key: 'all', label: t('All'), count: itemsInCategory.length, active: !statusFilter, onClick: () => setStatusFilter(null) },
+      { key: 'all', label: t('All'), count: typedItems.length, active: !statusFilter, onClick: () => setStatusFilter(null) },
       ...options.map((o) => ({
         key: o.value, label: o.label,
-        count: itemsInCategory.filter((i) => getUniversalStatusValue(i) === o.value).length,
+        count: typedItems.filter((i) => getUniversalStatusValue(i) === o.value).length,
         active: statusFilter === o.value,
         onClick: () => setStatusFilter(statusFilter === o.value ? null : o.value),
       })),
@@ -1696,7 +1706,7 @@ function App() {
         const key = `custom:${c.id}`
         return {
           key, label: c.name,
-          count: itemsInCategory.filter((i) => activeCustomStatus(i, customStatusMap)?.id === c.id).length,
+          count: typedItems.filter((i) => activeCustomStatus(i, customStatusMap)?.id === c.id).length,
           active: statusFilter === key,
           onClick: () => setStatusFilter(statusFilter === key ? null : key),
         }
@@ -1871,7 +1881,18 @@ function App() {
       title: (activeCollectionId ? activeCollection?.name : label) ?? '',
       count,
       onBack: activeCollectionId ? () => { setActiveCollectionId(null); resetListControls() } : undefined,
-      actions: libActions,
+      actions: activeCategory === 'manga' ? (
+        <>
+          <div className="seg" role="group" aria-label={t('Type')}>
+            {ALL_COMIC_TYPES.map((type) => (
+              <button key={type} type="button" className={comicTypes.includes(type) ? 'on' : ''} aria-pressed={comicTypes.includes(type)} onClick={() => toggleComicType(type)}>
+                {COMIC_TYPE_LABELS[type]}
+              </button>
+            ))}
+          </div>
+          {libActions}
+        </>
+      ) : libActions,
       chips: chips.length > 0 ? chips : undefined,
     }
   })()
