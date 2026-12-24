@@ -1991,7 +1991,7 @@ const es: Record<string, string> = {
   'Close (Esc)': 'Cerrar (Esc)',
   'Search (Ctrl+F)': 'Buscar (Ctrl+F)',
   'View options': 'Opciones de vista',
-  'Sort, grouping, layout and smart lists': 'Orden, agrupación, diseño y listas inteligentes',
+  'Sort, grouping and layout': 'Orden, agrupación y diseño',
   'Sort by': 'Ordenar por',
   'Group': 'Agrupar',
   'Layout': 'Diseño',

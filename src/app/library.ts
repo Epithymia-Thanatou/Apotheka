@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react'
 import { CompactIcon, GridIcon, ListIcon } from '../icons'
 import type { AnyItem, CategoryId, GameStatus, Platform } from '../types'
-import { ANIME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, OWN_STATUS_OPTIONS, SERIES_STATUS_OPTIONS, getGameStatusRank, parseDurationToSeconds } from '../types'
+import { ANIME_STATUS_OPTIONS, AIRING_STATUS_OPTIONS, PUBLICATION_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, OWN_STATUS_OPTIONS, SERIES_STATUS_OPTIONS, getGameStatusRank, parseDurationToSeconds } from '../types'
 import { expandTagSelection } from '../utils/tags'
 import { compareSaga } from '../utils/saga'
 import { t, tk } from '../i18n'
@@ -61,12 +61,11 @@ export function groupItems(list: AnyItem[], by: 'year' | 'decade' | 'status' | '
         putIn(String(d), `${d}s`, it)
       } else putIn('_unknown', t('Unknown decade'), it)
     } else if (by === 'status') {
-      const v = it.gameStatus ?? it.watchStatus ?? it.seriesStatus ?? it.mangaStatus ?? it.bookStatus ?? it.visualNovelStatus
-        ?? (categoryId === 'peliculas' ? (it.consumed ? 'watched' : 'unwatched')
-          : categoryId === 'musica' ? (it.consumed ? 'listened' : 'unlistened') : '')
-      const key = String(v || '_unknown')
-      const label = key === '_unknown' ? t('No status') : key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-      putIn(key, label, it)
+      const isAnime = categoryId === 'anime' || categoryId === 'donghua'
+      const v = isAnime ? it.airingStatus : it.pubStatus
+      const options: readonly { value: string; label: string }[] = isAnime ? AIRING_STATUS_OPTIONS : PUBLICATION_STATUS_OPTIONS
+      const label = options.find((o) => o.value === v)?.label
+      putIn(v && label ? v : '_unknown', label ?? t('No status'), it)
     } else if (by === 'rating') {
       const r = it.rating ?? 0
       if (!r) putIn('_unknown', t('Unrated'), it)
@@ -146,38 +145,47 @@ export function sortFolders<T extends { name: string; createdAt?: number }>(list
 export const GROUP_OPTIONS: { value: GroupBy; label: string }[] = [
   { value: 'none', label: tk('No grouping') },
   { value: 'year', label: tk('By year') },
-  { value: 'decade', label: tk('By decade') },
   { value: 'status', label: tk('By status') },
   { value: 'rating', label: tk('By rating') },
 ]
 
-export function sortOptionsFor(categoryId: CategoryId, inCollection: boolean): { value: SortBy; label: string }[] {
+const SERIES_STATUS_CATEGORIES = ['manga', 'comics_west', 'light_novels', 'anime', 'donghua']
+
+export function groupOptionsFor(categoryId: CategoryId): { value: GroupBy; label: string }[] {
+  return GROUP_OPTIONS.filter((o) => o.value !== 'status' || SERIES_STATUS_CATEGORIES.includes(categoryId))
+}
+
+const REMOVED_SORTS: SortBy[] = ['custom', 'status', 'mangaStatus', 'animeStatus', 'seriesStatus', 'ownStatus']
+export const availableSort = (sort: SortBy): SortBy => (REMOVED_SORTS.includes(sort) ? 'alpha' : sort)
+export const availableLayout = (layout: Layout): Layout => (layout === 'list' || layout === 'compact' ? layout : 'grid')
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function sortOptionsFor(categoryId: CategoryId, _inCollection?: boolean): { value: SortBy; label: string }[] {
   const base: { value: SortBy; label: string }[] = [
     { value: 'recent', label: tk('Most recent') },
     { value: 'alpha', label: tk('Alphabetical') },
     { value: 'rating', label: tk('Rating') },
-    { value: 'custom', label: inCollection ? tk('Manual order') : tk('Custom order') },
   ]
   const yearSorts: { value: SortBy; label: string }[] = [
     { value: 'yearAsc', label: tk('Year ↑') },
     { value: 'yearDesc', label: tk('Year ↓') },
   ]
   switch (categoryId) {
-    case 'videojuegos': return [...base, { value: 'time', label: tk('Time played') }, { value: 'status', label: tk('Status') }, { value: 'releaseAsc', label: tk('Release date ↑') }, { value: 'releaseDesc', label: tk('Release date ↓') }]
+    case 'videojuegos': return [...base, { value: 'time', label: tk('Time played') }, { value: 'releaseAsc', label: tk('Release date ↑') }, { value: 'releaseDesc', label: tk('Release date ↓') }]
     case 'musica': return [...base, { value: 'artist', label: tk('By artist') }, ...yearSorts, { value: 'duration', label: tk('Duration (longest)') }]
     case 'peliculas': return [...base, ...yearSorts, { value: 'duration', label: tk('Runtime (longest)') }]
-    case 'series': return [...base, { value: 'seriesStatus', label: tk('Status') }, { value: 'episodes', label: tk('Episodes watched') }, ...yearSorts]
+    case 'series': return [...base, { value: 'episodes', label: tk('Episodes watched') }, ...yearSorts]
     case 'anime':
-    case 'donghua': return [...base, { value: 'animeStatus', label: tk('Status') }, { value: 'episodes', label: tk('Episodes watched') }, ...yearSorts]
+    case 'donghua': return [...base, { value: 'episodes', label: tk('Episodes watched') }, ...yearSorts]
     case 'manga':
     case 'manhwa':
     case 'manhua':
     case 'comics_west':
-    case 'light_novels': return [...base, { value: 'mangaStatus', label: tk('Status') }, { value: 'chapters', label: tk('Chapters read') }]
+    case 'light_novels': return [...base, { value: 'chapters', label: tk('Chapters read') }]
     case 'libros': return [...base, { value: 'saga', label: tk('By series') }, ...yearSorts]
-    case 'board_games': return [...base, { value: 'ownStatus', label: tk('Status') }, ...yearSorts, { value: 'value', label: tk('Price paid') }]
-    case 'figures': return [...base, { value: 'ownStatus', label: tk('Status') }, { value: 'releaseAsc', label: tk('Release date ↑') }, { value: 'releaseDesc', label: tk('Release date ↓') }, { value: 'value', label: tk('Price paid') }]
-    case 'tcg_cards': return [...base, { value: 'ownStatus', label: tk('Status') }, { value: 'value', label: tk('Market value') }]
+    case 'board_games': return [...base, ...yearSorts, { value: 'value', label: tk('Price paid') }]
+    case 'figures': return [...base, { value: 'releaseAsc', label: tk('Release date ↑') }, { value: 'releaseDesc', label: tk('Release date ↓') }, { value: 'value', label: tk('Price paid') }]
+    case 'tcg_cards': return [...base, { value: 'value', label: tk('Market value') }]
     default: return base
   }
 }

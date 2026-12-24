@@ -95,7 +95,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
               folderSort,
               (c) => c.itemIds.length,
             ).map((c) => (
-              <div key={c.id} className="folder-card" onClick={() => { setActiveCollectionId(c.id); resetListControls(); setSortBy('custom') }}>
+              <div key={c.id} className="folder-card" onClick={() => { setActiveCollectionId(c.id); resetListControls(); setSortBy('alpha') }}>
                 <button className="folder-edit" onClick={(e) => { e.stopPropagation(); openCollectionEditModal(c) }} title={t('Edit group')}>✎</button>
                 <button className="delete" onClick={(e) => { e.stopPropagation(); handleDeleteCollection(c.id) }}>✕</button>
                 <div className={c.cover ? 'folder-art logo' : 'folder-art'}>

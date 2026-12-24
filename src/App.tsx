@@ -91,7 +91,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, CalendarIcon, DiscIcon,
+  ListIcon, GridIcon, CompactIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, CalendarIcon, DiscIcon,
   StackIcon, XIcon,
 } from './icons'
 
@@ -139,8 +139,8 @@ import { getLanguage, plural, setLanguage as applyUiLanguage, t, tk, type Langua
 import { useEdgeFade } from './app/useEdgeFade'
 import {
   type Layout, type GroupBy, type SortBy, type FolderSort, type ArtistSort,
-  getUniqueTags, filterAndSort, sortOptionsFor, 
-  GROUP_OPTIONS, FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
+  getUniqueTags, filterAndSort, sortOptionsFor, groupOptionsFor, availableSort, availableLayout, 
+  FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
 } from './app/library'
 import {
   type ItemTemplate, STARTUP_VIEWS, type StartupView,
@@ -220,7 +220,8 @@ function App() {
       setViewingArtist((a) => (a ? renameArtistAssets(a, swap) : a))
     },
   })
-  const [layout, setLayout] = useState<Layout>('grid')
+  const [savedLayout, setLayout] = useState<Layout>('grid')
+  const layout = availableLayout(savedLayout)
   const [cardSizeDraft, setCardSizeDraft] = useState<number | null>(null)
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
   const classicLayout: 'list' | 'grid' | 'compact' =
@@ -322,7 +323,8 @@ function App() {
   const collectionCoverFileRef = useRef<HTMLInputElement>(null)
 
   const [search, setSearch] = useState('')
-  const [sortBy, setSortBy] = useState<SortBy>('recent')
+  const [savedSort, setSortBy] = useState<SortBy>('recent')
+  const sortBy = availableSort(savedSort)
   const [filterTags, setFilterTags] = useState<string[]>([])
   const [filterStatus, setFilterStatus] = useState<GameStatus[]>([])
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
@@ -1672,9 +1674,6 @@ function App() {
     { value: 'list',     icon: <ListIcon />, label: t('List') },
     { value: 'grid',     icon: <GridIcon />, label: t('Grid') },
     { value: 'compact',  icon: <CompactIcon />, label: t('Compact') },
-    { value: 'kanban',   icon: <KanbanIcon />, label: t('Kanban'),   extended: true },
-    { value: 'timeline', icon: <TimelineIcon />, label: t('Timeline'), extended: true },
-    { value: 'diary',    icon: <PencilIcon />, label: t('Diary'),    extended: true },
   ]
   const cardSizeControl: CardSizeControl = {
     value: cardSizeDraft ?? cardSizeOf(settings),
@@ -1834,9 +1833,8 @@ function App() {
         sortOptions={sortOptionsFor(activeCategory, !!activeCollection)}
         onSort={setSortByPersistent}
         groupBy={groupBy}
-        groupOptions={GROUP_OPTIONS}
+        groupOptions={groupOptionsFor(activeCategory)}
         onGroupBy={setGroupBy}
-        groupDisabled={layout === 'kanban' || layout === 'timeline' || layout === 'diary'}
         layout={layout}
         layoutOptions={availableViews.map((o) => ({ value: o.value, label: o.label, icon: o.icon }))}
         onLayout={setLayout}

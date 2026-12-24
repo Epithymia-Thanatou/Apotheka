@@ -16,7 +16,6 @@ const VIEW_LABELS: Record<StartupView, string> = { calendar: 'Calendar', stats: 
 
 const LAYOUTS: { value: Layout; label: string }[] = [
   { value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' }, { value: 'compact', label: 'Compact' },
-  { value: 'kanban', label: 'Kanban' }, { value: 'timeline', label: 'Timeline' }, { value: 'diary', label: 'Diary' },
 ]
 
 interface Props {

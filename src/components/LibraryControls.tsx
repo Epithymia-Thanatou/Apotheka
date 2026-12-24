@@ -2,7 +2,7 @@ import type { ReactNode, RefObject } from 'react'
 import { usePopover } from '../hooks/usePopover'
 import CardSizeSlider, { type CardSizeControl } from './CardSizeSlider'
 import { t } from '../i18n'
-import { DownloadIcon, MoreIcon, SettingsIcon, TrashIcon } from '../icons'
+import { DownloadIcon, MoreIcon, TrashIcon } from '../icons'
 
 const touchOnly = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 
@@ -41,7 +41,7 @@ interface Props<S extends string, G extends string, L extends string> {
 export default function LibraryControls<S extends string, G extends string, L extends string>(p: Props<S, G, L>) {
   const view = usePopover()
   const more = usePopover()
-  const viewBadge = (p.groupBy !== 'none' ? 1 : 0) + (p.activeSmartListId ? 1 : 0)
+  const viewBadge = (p.groupBy !== 'none' ? 1 : 0)
 
   return (
     <div className="ctl">
@@ -54,7 +54,7 @@ export default function LibraryControls<S extends string, G extends string, L ex
       <div className="ctl-filters">{p.filters}</div>
 
       <div className="pop-wrap" ref={view.ref}>
-        <button type="button" className={`icon-btn${view.open ? ' on' : ''}`} aria-label={t('View options')} aria-expanded={view.open} title={t('Sort, grouping, layout and smart lists')} onClick={() => view.setOpen((v) => !v)}>
+        <button type="button" className={`icon-btn${view.open ? ' on' : ''}`} aria-label={t('View options')} aria-expanded={view.open} title={t('Sort, grouping and layout')} onClick={() => view.setOpen((v) => !v)}>
           ⚙{viewBadge > 0 && <span className="badge">{viewBadge}</span>}
         </button>
         {view.open && (
@@ -85,14 +85,6 @@ export default function LibraryControls<S extends string, G extends string, L ex
                 <CardSizeSlider {...p.cardSize} />
               </>
             )}
-            <div className="pop-label">{t('Smart list')}</div>
-            <div className="pop-list">
-              <button type="button" className={!p.activeSmartListId ? 'on' : ''} onClick={() => p.onSmartList(null)}>{t('All items')}</button>
-              {p.smartLists.map((l) => (
-                <button type="button" key={l.id} className={p.activeSmartListId === l.id ? 'on' : ''} onClick={() => p.onSmartList(l.id)}>★ {l.name}</button>
-              ))}
-            </div>
-            <button type="button" className="pop-foot" onClick={() => { view.setOpen(false); p.onManageSmartLists() }}><span className="pop-icon" aria-hidden><SettingsIcon /></span>{t('Manage smart lists…')}</button>
           </div>
         )}
       </div>
