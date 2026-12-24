@@ -1,3 +1,4 @@
+import type { ComicType } from '../../types/items'
 import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Chapter, MangaVolume,
@@ -41,6 +42,7 @@ export interface MangaEditorSectionProps {
   finishedAt: string;                   setFinishedAt: (v: string) => void
   rating: number;                       setRating: (v: number) => void
   alternativeTitles: string[];          setAlternativeTitles: Setter<string[]>
+  comicType: ComicType; setComicType: (v: ComicType) => void
   mangaSource: MangaSource | '';        setMangaSource: (v: MangaSource | '') => void
   novelFormat: NovelFormat | '';        setNovelFormat: (v: NovelFormat | '') => void
   ageRating: AgeRating | '';            setAgeRating: (v: AgeRating | '') => void
@@ -73,7 +75,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
     volumesRead, setVolumesRead, totalVolumesM, setTotalVolumesM,
     releaseDate, setReleaseDate, startDate, setStartDate, finishedAt, setFinishedAt,
     rating, setRating, alternativeTitles, setAlternativeTitles,
-    mangaSource, setMangaSource, novelFormat, setNovelFormat, ageRating, setAgeRating,
+    comicType, setComicType, mangaSource, setMangaSource, novelFormat, setNovelFormat, ageRating, setAgeRating,
     magazine, setMagazine, mediaOwnership, setMediaOwnership, physicalVolumes, setPhysicalVolumes, licenses, setLicenses, licenseItem,
     mangadexId, setMangadexId, metronId, setMetronId, mangaReview, setMangaReview,
     hasSpoilers, setHasSpoilers, rewatches, setRewatches,
@@ -194,6 +196,14 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
             <span className="hint">{t('Light novel or web novel: both live in this library.')}</span>
           </div>
         )}
+        <div className="field-group">
+          <label>{t('Type')}</label>
+          <select value={comicType} onChange={(e) => setComicType(e.target.value as ComicType)}>
+            <option value="manga">Manga</option>
+            <option value="manhwa">Manhwa</option>
+            <option value="manhua">Manhua</option>
+          </select>
+        </div>
         <div className="field-group">
           <label>{t('Source')}</label>
           <select value={mangaSource} onChange={(e) => setMangaSource(e.target.value as MangaSource | '')}>

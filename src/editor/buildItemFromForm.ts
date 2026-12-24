@@ -1,3 +1,4 @@
+import type { ComicType } from '../types/items'
 import { seasonsDerivedCounts, isAlbumLikeMusic, isMangaLike } from '../types'
 import { isAnimeLikeCategory } from '../categories'
 import { weekdayFromDate } from '../utils/airing'
@@ -99,6 +100,7 @@ export interface FormSnapshot {
   mediaOwnership: MediaOwnership | ''
   discCount: string
   mangadexId: string
+  comicType: ComicType
   metronId: string
 
   studios: string[]
@@ -391,6 +393,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       mediaOwnership: f.mediaOwnership || undefined,
       discCount: f.discCount.trim() || undefined,
       mangadexId: f.mangadexId.trim() || undefined,
+      comicType: f.activeCategory === 'manga' ? f.comicType : undefined,
       metronId: Number(f.metronId) > 0 ? Number(f.metronId) : undefined,
       ageRating: f.ageRating || undefined,
       mangaReview: f.mangaReview.trim() || undefined,

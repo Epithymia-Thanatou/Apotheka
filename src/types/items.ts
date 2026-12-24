@@ -131,7 +131,10 @@ export interface MusicFields {
   mediaOwnership?: MediaOwnership
 }
 
+export type ComicType = 'manga' | 'manhwa' | 'manhua'
+
 export interface MangaFields {
+  comicType?: ComicType
   mangaStatus?: MangaStatus
   mangaSource?: MangaSource
   novelFormat?: NovelFormat

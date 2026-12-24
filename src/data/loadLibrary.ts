@@ -18,7 +18,12 @@ export async function migrateItems(list: AnyItem[], saveImage: SaveImage): Promi
     if (typeof rel === 'string') { changed = true; return rel }
     return val
   }
-  const migrated = await Promise.all(list.map(async (it) => {
+  const migrated = await Promise.all(list.map(async (raw) => {
+    let it = raw
+    if (it.categoryId === 'manhwa' || it.categoryId === 'manhua') {
+      it = { ...it, categoryId: 'manga', comicType: it.categoryId } as typeof raw
+      changed = true
+    }
     const cover = await persist(it.cover, it.categoryId, 'cover', assetBasename(it.title, 'cover'))
     const bannerImage = await persist(it.bannerImage, it.categoryId, 'banner', assetBasename(it.title, 'banner'))
     const bannerImage2 = await persist(it.bannerImage2, it.categoryId, 'banner', assetBasename(it.title, 'banner', 2))

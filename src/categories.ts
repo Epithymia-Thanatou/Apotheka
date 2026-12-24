@@ -21,8 +21,6 @@ export const CATEGORIES = [
   category('donghua',       'Donghua',        'donghua'),
   category('videojuegos',   'Games',          'game'),
   category('manga',         'Manga',          'manga'),
-  category('manhua',        'Manhua',         'manhua'),
-  category('manhwa',        'Manhwa',         'manhwa'),
   category('peliculas',     'Movies',         'movie'),
   category('musica',        'Music',          'music'),
   category('series',        'Series',         'series'),

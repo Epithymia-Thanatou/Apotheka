@@ -110,6 +110,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
     musicYearType,
     !isMusic && showLine ? line : '',
     vnLength ?? '',
+    item.categoryId === 'manga' ? { manga: 'Manga', manhwa: 'Manhwa', manhua: 'Manhua' }[item.comicType ?? 'manga'] : '',
     isVn && vf!.year ? item.releaseYear ?? '' : '',
   ].filter(Boolean)
   const ratingText = showRating && item.rating ? rateText(item.rating, item.categoryId) : ''

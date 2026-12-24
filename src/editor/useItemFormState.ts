@@ -1,3 +1,4 @@
+import type { ComicType } from '../types/items'
 import { useState } from 'react'
 import type {
   Achievement, AgeRating, AiringStatus, AlbumEdition, AltCover, AnimeFormat, AnimeSeason, AnimeSource,
@@ -137,6 +138,7 @@ export function useItemFormState() {
   const [mediaOwnership, setMediaOwnership] = useState<MediaOwnership | ''>('')
   const [discCount, setDiscCount] = useState('')
   const [mangadexId, setMangadexId] = useState('')
+  const [comicType, setComicType] = useState<ComicType>('manga')
   const [metronId, setMetronId] = useState('')
   const [magazine, setMagazine] = useState('')
   const [mangaReview, setMangaReview] = useState('')
@@ -321,6 +323,7 @@ export function useItemFormState() {
     mediaOwnership, setMediaOwnership,
     discCount, setDiscCount,
     mangadexId, setMangadexId,
+    comicType, setComicType,
     metronId, setMetronId,
     magazine, setMagazine,
     mangaReview, setMangaReview,

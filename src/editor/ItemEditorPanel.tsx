@@ -116,7 +116,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     episodesWatched, favoriteEpisode, favoriteEpisodeNote, finishedAt, franchise, gameReview,
     gameSource, gameStatus, genres, hasAddons, hasChapters, hasDlc, hasEpisodes, hasSeasons,
     hasSpoilers, hasTracks, isBundle, isbn, label, language, libraryCustomValues, listeningNote,
-    logoImage, magazine, mangaArtists, mangaAuthors, mangaDescription, mangaReview, mangaSource, novelFormat,
+    logoImage, magazine, mangaArtists, mangaAuthors, mangaDescription, mangaReview, mangaSource, comicType, setComicType, novelFormat,
     mangadexId, metronId, mediaOwnership, movieBanner, movieDescription, movieReview, movieSource,
     musicReview, musicSource, musicType, network, notes, nsfw, originalWorkId, ownership,
     pagesRead, partOfAlbum, partOfAlbumId, pcgwPage, exePath, platforms, playTime, playthroughs, producers,
@@ -883,6 +883,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               finishedAt={finishedAt} setFinishedAt={setFinishedAt}
               rating={rating} setRating={setRating}
               alternativeTitles={alternativeTitles} setAlternativeTitles={setAlternativeTitles}
+              comicType={comicType} setComicType={setComicType}
               mangaSource={mangaSource} setMangaSource={setMangaSource}
               novelFormat={novelFormat} setNovelFormat={setNovelFormat}
               ageRating={ageRating} setAgeRating={setAgeRating}

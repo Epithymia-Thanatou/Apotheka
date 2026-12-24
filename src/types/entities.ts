@@ -564,6 +564,7 @@ export interface AnyItem extends CollectibleFields {
   chapters?: Chapter[]
   mediaOwnership?: MediaOwnership
   mangadexId?: string
+  comicType?: 'manga' | 'manhwa' | 'manhua'
   movieSource?: MovieSource
   movieReview?: string
   productionCompanies?: string[]
