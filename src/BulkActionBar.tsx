@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Item, Collection, GameStatus, MangaStatus, AnimeStatus, SeriesStatus } from './types'
+import type { Item, GameStatus, MangaStatus, AnimeStatus, SeriesStatus } from './types'
 import {
   GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, ANIME_STATUS_OPTIONS, SERIES_STATUS_OPTIONS,
   isMangaLike,
@@ -16,17 +16,15 @@ interface Props {
   onApplyTag: (op: 'add' | 'remove', tag: string) => void
   onApplyRating: (rating: number) => void
   onApplyGenre: (op: 'add' | 'remove', genre: string) => void
-  onAddToGroup: (collectionId: string) => void
   onMoveToLibrary: (targetCategoryId: CategoryId) => void
   onDelete: () => void
   onExportHtml: () => void
   onCompare?: (pair: [Item, Item]) => void
-  collections: Collection[]
 }
 
 export default function BulkActionBar({
   items, selectedIds, onClear,
-  onApplyStatus, onApplyTag, onApplyRating, onApplyGenre, onAddToGroup, onMoveToLibrary, onDelete, onExportHtml, onCompare, collections,
+  onApplyStatus, onApplyTag, onApplyRating, onApplyGenre, onMoveToLibrary, onDelete, onExportHtml, onCompare,
 }: Props) {
   const [menu, setMenu] = useState<null | 'status' | 'rating' | 'tag-add' | 'tag-remove' | 'genre-add' | 'genre-remove' | 'group' | 'move'>(null)
   const [draft, setDraft] = useState('')
@@ -47,10 +45,6 @@ export default function BulkActionBar({
   }, [onClear])
 
   if (selectedIds.size === 0) return null
-
-  const groupsForCategory = singleCategory
-    ? collections.filter((c) => c.categoryId === singleCategory)
-    : []
 
   const statusOptions = (() => {
     if (!singleCategory) return null
@@ -152,18 +146,6 @@ export default function BulkActionBar({
               </div>
             )}
           </div>
-          {singleCategory && groupsForCategory.length > 0 && (
-            <div className="bulk-drop">
-              <button type="button" className="secondary-btn" onClick={() => setMenu(menu === 'group' ? null : 'group')}>{t('Add to group ▾')}</button>
-              {menu === 'group' && (
-                <div className="bulk-menu">
-                  {groupsForCategory.map((g) => (
-                    <button key={g.id} type="button" onClick={() => { onAddToGroup(g.id); setMenu(null) }}>{g.name}</button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
           <div className="bulk-drop">
             <button type="button" className="secondary-btn" onClick={() => setMenu(menu === 'move' ? null : 'move')}>{t('Move to library ▾')}</button>
             {menu === 'move' && (

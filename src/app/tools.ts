@@ -12,7 +12,6 @@ export type ToolId =
   | 'genreNormalizer'
   | 'gogGalaxy'
   | 'physicalCollection'
-  | 'volumeShelf'
   | 'pullList'
   | 'readingOrders'
   | 'upcomingConcerts'

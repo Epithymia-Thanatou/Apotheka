@@ -903,14 +903,6 @@ function App() {
     }))
     setToast(op === 'add' ? t('Tag "{tag}" added to {selectedIds} items', { tag: tag, selectedIds: selectedIds.size }) : t('Tag "{tag}" removed from {selectedIds} items', { tag: tag, selectedIds: selectedIds.size }))
   }
-  const bulkAddToGroup = (collectionId: string) => {
-    setCollections((all) => all.map((c) => {
-      if (c.id !== collectionId) return c
-      const merged = Array.from(new Set([...c.itemIds, ...Array.from(selectedIds)]))
-      return { ...c, itemIds: merged }
-    }))
-    setToast(t('Added {selectedIds} items to group', { selectedIds: selectedIds.size }))
-  }
   const bulkMoveToLibrary = (targetCategoryId: CategoryId) => {
     const targetLabel = CATEGORIES.find((c) => c.id === targetCategoryId)?.label ?? targetCategoryId
     const count = selectedIds.size
@@ -1621,7 +1613,6 @@ function App() {
       genreNormalizer: openToolModal('genreNormalizer'),
       gogGalaxy: openImporter('gogGalaxy'),
       physicalCollection: openToolModal('physicalCollection'),
-      volumeShelf: openToolModal('volumeShelf'),
       pullList: openToolModal('pullList'),
       readingOrders: openToolModal('readingOrders'),
       upcomingConcerts: openToolModal('upcomingConcerts'),
@@ -1844,7 +1835,6 @@ function App() {
         onSmartList={setActiveSmartListId}
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
-          { label: tk('Groups'), icon: <FolderIcon />, onClick: () => { setSubView('groups'); resetListControls() } },
           ...(activeCategory === 'libros' ? [{ label: tk('Reading log'), icon: <CalendarIcon />, onClick: () => setToolModal('readingLog') }] : []),
           ...(activeCategory === 'musica' ? [
             { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
@@ -1852,7 +1842,6 @@ function App() {
             { label: tk('Record value'), icon: <DiscIcon />, onClick: () => setToolModal('recordValue') },
           ] : []),
           ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
-          ...(isMangaLike(activeCategory) ? [{ label: tk('Physical volumes'), icon: <ArchiveIcon />, onClick: () => setToolModal('volumeShelf') }] : []),
           ...(activeCategory === 'comics_west' ? [
             { label: tk('Weekly pull list'), icon: <CalendarIcon />, onClick: () => setToolModal('pullList') },
             { label: tk('Reading orders'), icon: <ListIcon />, onClick: () => setToolModal('readingOrders') },
@@ -1869,7 +1858,6 @@ function App() {
             title={t('Airing anime grouped by weekday')}
           >{t('This season')}</button>
         ) : undefined}
-        addLabel={t('+ Add')}
         onAdd={openAddPanel}
       />
     )
@@ -2610,7 +2598,6 @@ function App() {
         items={items}
         onCompare={(pair) => setComparing(pair as [AnyItem, AnyItem])}
         selectedIds={selectedIds}
-        collections={collections}
         onClear={clearSelection}
         onApplyStatus={applyToSelected}
         onApplyTag={bulkAddTag}
@@ -2630,7 +2617,6 @@ function App() {
           }))
           setToast(op === 'add' ? t('Genre "{g}" added to {selectedIds} items', { g: g, selectedIds: selectedIds.size }) : t('Genre "{g}" removed from {selectedIds} items', { g: g, selectedIds: selectedIds.size }))
         }}
-        onAddToGroup={bulkAddToGroup}
         onMoveToLibrary={bulkMoveToLibrary}
         onDelete={bulkDelete}
         onExportHtml={async () => {

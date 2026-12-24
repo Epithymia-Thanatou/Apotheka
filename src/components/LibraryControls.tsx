@@ -34,7 +34,6 @@ interface Props<S extends string, G extends string, L extends string> {
   exportCount: number
   onExport: (kind: 'csv' | 'json') => void
   extra?: ReactNode
-  addLabel: string
   onAdd: () => void
 }
 
@@ -90,10 +89,13 @@ export default function LibraryControls<S extends string, G extends string, L ex
       </div>
 
       <div className="pop-wrap" ref={more.ref}>
-        <button type="button" className={`icon-btn${p.deleteMode ? ' danger-on' : more.open ? ' on' : ''}`} aria-label={t('More')} aria-expanded={more.open} title={t('Groups, delete mode and export')} onClick={() => more.setOpen((v) => !v)}><MoreIcon /></button>
+        <button type="button" className={`icon-btn${p.deleteMode ? ' danger-on' : more.open ? ' on' : ''}`} aria-label={t('More')} aria-expanded={more.open} title={t('Add, delete mode and export')} onClick={() => more.setOpen((v) => !v)}><MoreIcon /></button>
         {more.open && (
           <div className="pop" role="menu" aria-label={t('More')}>
             <div className="pop-list">
+              <button type="button" role="menuitem" onClick={() => { more.setOpen(false); p.onAdd() }}>
+                <span className="pop-icon" aria-hidden>+</span>{t('Add')}
+              </button>
               {p.views.map((v) => (
                 <button type="button" role="menuitem" key={v.label} onClick={() => { more.setOpen(false); v.onClick() }}>
                   <span className="pop-icon" aria-hidden>{v.icon}</span>{t(v.label)}
@@ -117,7 +119,6 @@ export default function LibraryControls<S extends string, G extends string, L ex
       </div>
 
       {p.extra}
-      <button type="button" className="add-btn" onClick={p.onAdd}>{t(p.addLabel)}</button>
     </div>
   )
 }

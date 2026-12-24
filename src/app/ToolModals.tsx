@@ -17,7 +17,6 @@ const DiscographyChecker = lazy(() => import('../DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('../LocalInstallScanner'))
 const TierListsModal = lazy(() => import('../TierListsModal'))
 const PhysicalCollectionModal = lazy(() => import('../PhysicalCollectionModal'))
-const VolumeShelfModal = lazy(() => import('../VolumeShelfModal'))
 const PullListModal = lazy(() => import('../PullListModal'))
 const ReadingOrdersModal = lazy(() => import('../ReadingOrdersModal'))
 const UpcomingConcertsModal = lazy(() => import('../UpcomingConcertsModal'))
@@ -38,7 +37,6 @@ export type ToolModalId =
   | 'wrapped'
   | 'tierLists'
   | 'physicalCollection'
-  | 'volumeShelf'
   | 'pullList'
   | 'readingOrders'
   | 'upcomingConcerts'
@@ -90,10 +88,6 @@ export default function ToolModals({ open, onClose, items, setItems, collections
           onOpenItem={onOpenItem}
           onClose={onClose}
         />
-      )}
-
-      {open === 'volumeShelf' && (
-        <VolumeShelfModal items={items} onOpenItem={onOpenItem} onClose={onClose} />
       )}
 
       {open === 'pullList' && (
