@@ -1,3 +1,5 @@
+import { ComicAutoFill } from './components/ComicAutoFill'
+import { useLocalImages } from './hooks/useLocalImages'
 import { useComicDetails } from './hooks/useComicDetails'
 import { ComicDetailsReview } from './components/ComicDetailsReview'
 import { lacksDetails } from './utils/comicDetails'
@@ -521,6 +523,7 @@ function App() {
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
   usePriceWatch({ loaded, items, settings, setItems, skipHistoryRef })
   useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
+  useLocalImages({ loaded, items, setItems, skipHistoryRef, setToast })
   const comicDetails = useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast })
   const findDetailsForComics = () => {
     setItems((prev) => prev.map((i) => (lacksDetails(i) && !i.detailsMatch ? { ...i, detailsQueued: true } as AnyItem : i)))
@@ -2692,6 +2695,23 @@ function App() {
           conflicts={pendingMerge.conflicts}
           onApply={(kept) => resolveMerge(kept)}
           onCancel={() => resolveMerge(null)}
+        />
+      )}
+
+      {activeFetcher === 'auto-comics' && (
+        <ComicAutoFill
+          item={{
+            ...(editingItem ?? {}),
+            id: editingId ?? 'draft', categoryId: activeCategory, title, cover, alternativeTitles, genres, releaseDate, releaseYear,
+            authors: mangaAuthors, mangaArtists, mangaDescription, totalChapters, totalVolumes: totalVolumesM, pubStatus,
+            comicType: (editingItem as { comicType?: string } | null)?.comicType,
+          } as unknown as AnyItem}
+          onApply={(patch, coverPath) => {
+            const { comicType: found } = patch as { comicType?: 'manga' | 'manhwa' | 'manhua' }
+            if (found) setComicType(found)
+            applyFetchedPatch(patch, coverPath, undefined, t('Auto fill'))
+          }}
+          onClose={() => setActiveFetcher(null)}
         />
       )}
 

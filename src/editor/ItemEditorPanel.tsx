@@ -546,6 +546,14 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   <span className="metadata-sources-hint">{t('Auto-fills title, cover, and category-specific fields')}</span>
                 </div>
                 <div className="metadata-sources-grid">
+                  {activeCategory === 'manga' && (
+                    <button type="button" className="metadata-source-btn" onClick={() => setActiveFetcher('auto-comics')}>
+                      <span className="ms-text">
+                        <span className="ms-name">{t('Auto fill')}</span>
+                        <span className="ms-desc">{t('Searches all sources and fills empty fields')}</span>
+                      </span>
+                    </button>
+                  )}
                   {getFetchersFor(activeCategory)
                     .slice()
                     .sort((a: FetcherRegistration, b: FetcherRegistration) => a.label.localeCompare(b.label))
