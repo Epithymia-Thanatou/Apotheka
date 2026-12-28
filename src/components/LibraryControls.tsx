@@ -13,6 +13,7 @@ interface Props<S extends string, G extends string, L extends string> {
   onSearch: (v: string) => void
   searchRef?: RefObject<HTMLInputElement>
   filters: ReactNode
+  filterCount: number
   sort: S
   sortOptions: Choice<S>[]
   onSort: (v: S) => void
@@ -40,7 +41,7 @@ interface Props<S extends string, G extends string, L extends string> {
 export default function LibraryControls<S extends string, G extends string, L extends string>(p: Props<S, G, L>) {
   const view = usePopover()
   const more = usePopover()
-  const viewBadge = (p.groupBy !== 'none' ? 1 : 0)
+  const viewBadge = (p.groupBy !== 'none' ? 1 : 0) + p.filterCount
 
   return (
     <div className="ctl">
@@ -50,14 +51,13 @@ export default function LibraryControls<S extends string, G extends string, L ex
         {p.search && <button type="button" aria-label={t('Clear search')} onClick={() => p.onSearch('')}>×</button>}
       </label>
 
-      <div className="ctl-filters">{p.filters}</div>
-
       <div className="pop-wrap" ref={view.ref}>
         <button type="button" className={`icon-btn${view.open ? ' on' : ''}`} aria-label={t('View options')} aria-expanded={view.open} title={t('Sort, grouping and layout')} onClick={() => view.setOpen((v) => !v)}>
           ⚙{viewBadge > 0 && <span className="badge">{viewBadge}</span>}
         </button>
         {view.open && (
           <div className="pop" role="dialog" aria-label={t('View options')}>
+            <div className="pop-filters">{p.filters}</div>
             <div className="pop-label">{t('Sort by')}</div>
             <div className="pop-list">
               {p.sortOptions.map((o) => (

@@ -1798,6 +1798,7 @@ function App() {
         search={search}
         onSearch={setSearch}
         searchRef={searchInputRef}
+        filterCount={filterTags.length + filterStatus.length + filterPlatforms.length + filterGenres.length + (minRating > 0 ? 1 : 0)}
         filters={
           <FiltersDropdown
             availableTags={availableTags}
