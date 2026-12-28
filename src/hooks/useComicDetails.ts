@@ -11,7 +11,7 @@ interface Options {
   setToast: (msg: string) => void
 }
 
-const GAP_MS = 1500
+const GAP_MS = 2500
 const MAX_FAILURES = 5
 
 export function useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast }: Options) {

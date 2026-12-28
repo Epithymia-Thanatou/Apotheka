@@ -68,13 +68,14 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
                 <button type="button" className="secondary-btn" disabled={busy} onClick={() => decline(new Set(matches.map((i) => i.id)))}>{t('Decline all')}</button>
               </div>
               {matches.slice(0, 50).map((item) => {
-                const { patch, coverUrl } = item.detailsMatch!
+                const { patch, coverUrl, sources } = item.detailsMatch!
                 return (
                   <div key={item.id} className="details-row">
                     {coverUrl ? <Preview url={coverUrl} /> : <span />}
                     <div>
                       <strong>{item.title}</strong>
-                      <div>{[patch.title, patch.comicType, patch.releaseYear, patch.pubStatus].filter(Boolean).join(' · ')}</div>
+                      <div>{[patch.title, patch.comicType, String(patch.releaseDate ?? '').slice(0, 4), patch.pubStatus].filter(Boolean).join(' · ')}</div>
+                      {sources && <div>{t('Found on: {sources}', { sources: sources.join(', ') })}</div>}
                     </div>
                     <button type="button" className="secondary-btn" disabled={busy} onClick={() => void run([item])}>{t('Approve')}</button>
                     <button type="button" className="secondary-btn" disabled={busy} onClick={() => decline(new Set([item.id]))}>{t('Decline')}</button>
