@@ -1,3 +1,7 @@
+import { useComicDetails } from './hooks/useComicDetails'
+import { ComicDetailsReview } from './components/ComicDetailsReview'
+import { lacksDetails } from './utils/comicDetails'
+import { SearchIcon } from './icons'
 import { ALL_COMIC_TYPES, COMIC_TYPE_LABELS } from './utils/comicTypes'
 import type { ComicType } from './types/items'
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy } from 'react'
@@ -517,6 +521,11 @@ function App() {
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
   usePriceWatch({ loaded, items, settings, setItems, skipHistoryRef })
   useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
+  const comicDetails = useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast })
+  const findDetailsForComics = () => {
+    setItems((prev) => prev.map((i) => (lacksDetails(i) && !i.detailsMatch ? { ...i, detailsQueued: true } as AnyItem : i)))
+    setToast(t('Looking up details…'))
+  }
   useDesktopShell(loaded, settings, () => setQuickAddOpen(true), setToast)
 
   const addStub = (categoryId: CategoryId, title: string) => {
@@ -1836,6 +1845,7 @@ function App() {
         onSmartList={setActiveSmartListId}
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
+          ...(activeCategory === 'manga' ? [{ label: tk('Find details'), icon: <SearchIcon />, onClick: findDetailsForComics }] : []),
           ...(activeCategory === 'libros' ? [{ label: tk('Reading log'), icon: <CalendarIcon />, onClick: () => setToolModal('readingLog') }] : []),
           ...(activeCategory === 'musica' ? [
             { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
@@ -2776,6 +2786,8 @@ function App() {
       )}
 
       <ToolModals open={toolModal} onClose={() => setToolModal(null)} items={items} setItems={setItems} collections={collections} musicArtists={musicArtists} setMusicArtists={setMusicArtists} settings={settings} setSettings={setSettings} setToast={setToast} onOpenItem={navigateToItem} tierLists={tierLists} setTierLists={setTierLists} />
+
+      <ComicDetailsReview items={items} setItems={setItems} remaining={comicDetails.remaining} />
 
       {toast && <Toast message={toast} />}
 

@@ -3,6 +3,7 @@ import type { Settings } from './settings'
 import { plural, t } from '../i18n'
 import type { AnyItem, Item } from '../types'
 import { assetBasename, downloadImageAsset } from '../utils/files'
+import { queueImported } from '../utils/comicDetails'
 
 const MalImporter       = lazy(() => import('../MalImporter'))
 const AppsImporter      = lazy(() => import('../AppsImporter'))
@@ -74,8 +75,10 @@ type Props = {
   setSettings: Dispatch<SetStateAction<Settings>>
 }
 
-export default function ImporterModals({ open, onClose, items, setItems, setToast, settings, setSettings }: Props) {
+export default function ImporterModals({ open, onClose, items, setItems: saveItems, setToast, settings, setSettings }: Props) {
   if (!open) return null
+  const setItems: Dispatch<SetStateAction<AnyItem[]>> = (action) =>
+    saveItems((prev) => queueImported(prev, typeof action === 'function' ? action(prev) : action))
   return (
     <Suspense fallback={null}>
       {open === 'mal' && (
