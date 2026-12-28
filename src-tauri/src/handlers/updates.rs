@@ -14,7 +14,7 @@ use tokio::fs;
 use tokio::io::AsyncWriteExt;
 
 const GITHUB_LATEST_RELEASE: &str =
-    "https://api.github.com/repos/TonyMontania/Omnio/releases/latest";
+    "https://api.github.com/repos/Epithymia-Thanatou/Apotheka/releases/latest";
 
 #[derive(Serialize)]
 pub struct ReleaseAssetOut {

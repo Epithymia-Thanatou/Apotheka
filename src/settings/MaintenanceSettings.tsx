@@ -133,7 +133,7 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
           <p className="about-section-title">{t('New in this release')}</p>
           <ReleaseNotes version={APP_VERSION} onOpenLink={openUrl} />
           <p className="about-line">
-            <a href="https://github.com/TonyMontania/Omnio/releases" className="about-releases-link" onClick={(e) => { e.preventDefault(); openUrl('https://github.com/TonyMontania/Omnio/releases') }}>{t('Show all release notes →')}</a>
+            <a href="https://github.com/Epithymia-Thanatou/Apotheka/releases" className="about-releases-link" onClick={(e) => { e.preventDefault(); openUrl('https://github.com/Epithymia-Thanatou/Apotheka/releases') }}>{t('Show all release notes →')}</a>
           </p>
           <p className="about-line about-stack">{t('Built with Tauri · Rust · React · Vite · TypeScript')}</p>
           <p className="about-line" style={{ marginTop: 8 }}>
