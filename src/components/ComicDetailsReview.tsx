@@ -3,6 +3,7 @@ import type { AnyItem } from '../types'
 import { fillEmpty } from '../utils/autoFill'
 import { assetBasename, downloadImageAsset } from '../utils/files'
 import { t } from '../i18n'
+import { findComicDetails } from '../utils/comicDetails'
 import { imageLinkToDataUrl } from '../utils/webImage'
 
 function Preview({ url }: { url: string }) {
@@ -27,8 +28,7 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
   const matches = items.filter((i) => i.detailsMatch)
   if (!matches.length && !remaining) return null
 
-  const approve = async (item: AnyItem) => {
-    const match = item.detailsMatch!
+  const approve = async (item: AnyItem, match = item.detailsMatch!) => {
     const cover = match.coverUrl && !item.cover
       ? await downloadImageAsset(match.coverUrl, item.categoryId, 'cover', assetBasename(item.title, 'cover'))
       : null
@@ -42,7 +42,16 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
   const run = async (list: AnyItem[]) => {
     setBusy(true)
     try {
-      for (const item of list) await approve(item)
+      for (const item of list) if (!item.detailsMatch?.options) await approve(item)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const choose = async (item: AnyItem, id: number) => {
+    setBusy(true)
+    try {
+      const r = await findComicDetails(item, undefined, id)
+      if (r.match && !r.match.options) await approve(item, r.match)
     } finally {
       setBusy(false)
     }
@@ -68,7 +77,24 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
                 <button type="button" className="secondary-btn" disabled={busy} onClick={() => decline(new Set(matches.map((i) => i.id)))}>{t('Decline all')}</button>
               </div>
               {matches.slice(0, 50).map((item) => {
-                const { patch, coverUrl, sources } = item.detailsMatch!
+                const { patch, coverUrl, sources, options } = item.detailsMatch!
+                if (options) {
+                  return (
+                    <div key={item.id} className="details-uncertain">
+                      <div className="details-uncertain-head">
+                        <div><strong>{item.title}</strong><div>{t('No exact match. Pick one only if it is the same series.')}</div></div>
+                        <button type="button" className="secondary-btn" disabled={busy} onClick={() => decline(new Set([item.id]))}>{t('Decline')}</button>
+                      </div>
+                      {options.map((o) => (
+                        <div key={o.id} className="details-row details-option">
+                          {o.coverUrl ? <Preview url={o.coverUrl} /> : <span />}
+                          <div>{[o.title, o.type, o.year].filter(Boolean).join(' · ')}</div>
+                          <button type="button" className="secondary-btn" disabled={busy} onClick={() => void choose(item, o.id)}>{t('Use this')}</button>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                }
                 return (
                   <div key={item.id} className="details-row">
                     {coverUrl ? <Preview url={coverUrl} /> : <span />}

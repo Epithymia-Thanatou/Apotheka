@@ -101,3 +101,6 @@
 .details-actions { display: flex; gap: 8px; margin-bottom: 12px; }
 .details-row { display: grid; grid-template-columns: 48px 1fr auto auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border-soft); }
 .details-row img { width: 48px; height: 68px; object-fit: cover; border-radius: 4px; }
+.details-uncertain { padding: 10px 0; border-top: 1px solid var(--border-soft); }
+.details-uncertain-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.details-row.details-option { grid-template-columns: 48px 1fr auto; margin-left: 16px; }

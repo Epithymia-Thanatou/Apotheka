@@ -451,7 +451,7 @@ export interface AnyItem extends CollectibleFields {
   customStatus?: string
   autoFillPending?: boolean
   detailsQueued?: boolean
-  detailsMatch?: { patch: Record<string, unknown>; coverUrl?: string; sources?: string[] }
+  detailsMatch?: { patch: Record<string, unknown>; coverUrl?: string; sources?: string[]; options?: { id: number; title: string; type?: string; year?: string; coverUrl?: string }[] }
   devs?: string[]
   publishers?: string[]
   achievementsUnlocked?: string

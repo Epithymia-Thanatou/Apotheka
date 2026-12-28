@@ -2373,6 +2373,7 @@ pub async fn mangaupdates_search(title: String, state: State<'_, AppState>) -> R
                     "hit": r.get("hit_title").cloned().unwrap_or(Value::Null),
                     "type": rec.get("type").cloned().unwrap_or(Value::Null),
                     "year": rec.get("year").cloned().unwrap_or(Value::Null),
+                    "image": rec.get("image").and_then(|i| i.get("url")).and_then(|u| u.get("original")).cloned().unwrap_or(Value::Null),
                 }))
             }).collect()).unwrap_or_default();
             Ok(ok(Value::Array(hits)))
@@ -2397,6 +2398,15 @@ pub async fn mangaupdates_series(id: i64, state: State<'_, AppState>) -> Result<
             "completed": v.get("completed").cloned().unwrap_or(Value::Null),
             "url": v.get("url").cloned().unwrap_or(Value::Null),
             "publishers": v.get("publishers").cloned().unwrap_or(Value::Null),
+            "title": v.get("title").cloned().unwrap_or(Value::Null),
+            "associated": v.get("associated").cloned().unwrap_or(Value::Null),
+            "type": v.get("type").cloned().unwrap_or(Value::Null),
+            "year": v.get("year").cloned().unwrap_or(Value::Null),
+            "status": v.get("status").cloned().unwrap_or(Value::Null),
+            "description": v.get("description").cloned().unwrap_or(Value::Null),
+            "authors": v.get("authors").cloned().unwrap_or(Value::Null),
+            "genres": v.get("genres").cloned().unwrap_or(Value::Null),
+            "image": v.get("image").cloned().unwrap_or(Value::Null),
         }))),
         Err(e) => Ok(err(e)),
     }
