@@ -3,7 +3,7 @@ import type { AnyItem } from '../types'
 import { fillEmpty } from '../utils/autoFill'
 import { assetBasename, downloadImageAsset } from '../utils/files'
 import { t } from '../i18n'
-import { findComicDetails } from '../utils/comicDetails'
+import { findDetails, type IgdbKeys } from '../utils/gameDetails'
 import { imageLinkToDataUrl } from '../utils/webImage'
 
 function Preview({ url }: { url: string }) {
@@ -20,9 +20,10 @@ interface Props {
   items: AnyItem[]
   setItems: Dispatch<SetStateAction<AnyItem[]>>
   remaining: number
+  keys: IgdbKeys
 }
 
-export function ComicDetailsReview({ items, setItems, remaining }: Props) {
+export function ComicDetailsReview({ items, setItems, remaining, keys }: Props) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const matches = items.filter((i) => i.detailsMatch)
@@ -32,10 +33,14 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
     const cover = match.coverUrl && !item.cover
       ? await downloadImageAsset(match.coverUrl, item.categoryId, 'cover', assetBasename(item.title, 'cover'))
       : null
+    const banner = match.bannerUrl && !item.bannerImage
+      ? await downloadImageAsset(match.bannerUrl, item.categoryId, 'banner', assetBasename(item.title, 'banner'))
+      : null
     setItems((prev) => prev.map((i) => {
       if (i.id !== item.id) return i
       const next = { ...i, ...fillEmpty(i, match.patch as Partial<AnyItem>), detailsMatch: undefined, updatedAt: Date.now() } as AnyItem
       if (cover && !i.cover) next.cover = cover
+      if (banner && !i.bannerImage) next.bannerImage = banner
       return next
     }))
   }
@@ -50,7 +55,7 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
   const choose = async (item: AnyItem, id: number) => {
     setBusy(true)
     try {
-      const r = await findComicDetails(item, undefined, id)
+      const r = await findDetails(item, keys, id)
       if (r.match && !r.match.options) await approve(item, r.match)
     } finally {
       setBusy(false)
@@ -82,7 +87,7 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
                   return (
                     <div key={item.id} className="details-uncertain">
                       <div className="details-uncertain-head">
-                        <div><strong>{item.title}</strong><div>{t('No exact match. Pick one only if it is the same series.')}</div></div>
+                        <div><strong>{item.title}</strong><div>{t('No exact match. Pick one only if it is the right one.')}</div></div>
                         <button type="button" className="secondary-btn" disabled={busy} onClick={() => decline(new Set([item.id]))}>{t('Decline')}</button>
                       </div>
                       {options.map((o) => (

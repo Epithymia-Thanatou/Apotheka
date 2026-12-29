@@ -202,6 +202,13 @@ export function getGameStatus(value?: GameStatus) {
   return GAME_STATUS_OPTIONS.find((s) => s.value === (value || 'backlog')) ?? GAME_STATUS_OPTIONS[0]
 }
 
+/** Statuses that are a kind of "Played", shown as a tag beside it. */
+const PLAYED_KINDS = new Set<GameStatus>(['completed', 'retired', 'shelved', 'dropped'])
+
+export function playedKind(status?: GameStatus): GameStatus | null {
+  return status && PLAYED_KINDS.has(status) ? status : null
+}
+
 export function getGameStatusRank(status?: GameStatus): number {
   return GAME_STATUS_OPTIONS.findIndex((s) => s.value === (status || 'backlog'))
 }

@@ -371,3 +371,9 @@
 .list.grid .item-card:focus-visible .cover-wrap { outline: 2px solid var(--accent); outline-offset: 1px; transform: translateY(-2px); }
 .item-card:focus-visible .card-fav,
 .item-card:focus-visible .delete { opacity: 0.85; }
+
+.played-tag { flex-shrink: 0; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 10px; line-height: 15px; white-space: nowrap; }
+.played-completed { color: var(--status-completed); }
+.played-retired { color: #4a7fd4; }
+.played-shelved { color: #e09a3e; }
+.played-dropped { color: var(--status-dropped); }

@@ -3,7 +3,7 @@ import type { CollectibleFields } from './collectibles'
 
 export type Platform = string
 export type Ownership = 'owned' | 'shared' | 'subscription' | 'unlicensed'
-export type GameStatus = 'backlog' | 'playing' | 'played' | 'completed' | 'dropped'
+export type GameStatus = 'backlog' | 'playing' | 'played' | 'completed' | 'retired' | 'shelved' | 'dropped'
 export type GameSource = 'original' | 'remake' | 'remaster' | 'reimagined' | 'reboot' | 'port' | 'sequel' | 'spinoff' | 'standalone' | 'expanded' | 'collection' | 'other'
 export type GameField = 'title' | 'status' | 'playTime' | 'rating' | 'tags' | 'deckCompat'
 
@@ -452,7 +452,7 @@ export interface AnyItem extends CollectibleFields {
   customStatus?: string
   autoFillPending?: boolean
   detailsQueued?: boolean
-  detailsMatch?: { patch: Record<string, unknown>; coverUrl?: string; sources?: string[]; options?: { id: number; title: string; type?: string; year?: string; coverUrl?: string }[] }
+  detailsMatch?: { patch: Record<string, unknown>; coverUrl?: string; bannerUrl?: string; sources?: string[]; options?: { id: number; title: string; type?: string; year?: string; coverUrl?: string }[] }
   devs?: string[]
   publishers?: string[]
   achievementsUnlocked?: string

@@ -4,7 +4,7 @@ import { copySummary } from './utils/physicalCopies'
 import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
-import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
+import { getOwnershipLabel, getGameStatus, playedKind, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
 import AchievementsBoard from './components/AchievementsBoard'
 import SubItemsView from './components/detail/SubItemsView'
 import type { Item, AnyItem, GameItem, Collection, FranchiseSection, FranchiseGraph } from './types'
@@ -90,7 +90,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
     <DetailShell
       item={item}
       altCovers={item.altCovers?.map((c) => c.path)}
-      chips={[(customStatusName ?? gs.label), year ? String(year) : null, item.platforms?.[0]]}
+      chips={[...(customStatusName ? [customStatusName] : playedKind(item.gameStatus) ? [getGameStatus('played').label, gs.label] : [gs.label]), year ? String(year) : null, item.platforms?.[0]]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={[item.devs?.join(', '), item.publishers?.join(', ')].filter(Boolean).join(' · ') || undefined}
       stats={[

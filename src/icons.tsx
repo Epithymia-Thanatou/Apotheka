@@ -168,6 +168,10 @@ export function GameStatusIcon({ value }: { value: GameStatus }) {
       return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M8 12.5l2.5 2.5L16 9.5" /></Icon>
     case 'completed':
       return <Icon><path d="M7 4h10v4a5 5 0 01-10 0V4z" /><path d="M7 5H4v1a3 3 0 003 3M17 5h3v1a3 3 0 01-3 3" /><path d="M12 13v4M9 20h6M9.5 17h5" /></Icon>
+    case 'retired':
+      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12h7" /></Icon>
+    case 'shelved':
+      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M10 9v6M14 9v6" /></Icon>
     case 'dropped':
       return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M9 9l6 6M15 9l-6 6" /></Icon>
     default:

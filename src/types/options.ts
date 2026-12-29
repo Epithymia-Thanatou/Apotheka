@@ -65,7 +65,9 @@ export const GAME_STATUS_OPTIONS: { value: GameStatus; label: string }[] = trans
   { value: 'playing', label: 'Playing' },
   { value: 'played', label: 'Played' },
   { value: 'completed', label: 'Completed' },
-  { value: 'dropped', label: 'Dropped' },
+  { value: 'retired', label: 'Retired' },
+  { value: 'shelved', label: 'Shelved' },
+  { value: 'dropped', label: 'Abandoned' },
 ])
 
 export const GAME_SOURCE_OPTIONS: { value: GameSource; label: string }[] = translated([

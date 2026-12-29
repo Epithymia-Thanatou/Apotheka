@@ -12,6 +12,7 @@ export function queueImported(before: AnyItem[], after: AnyItem[]): AnyItem[] {
   return after.map((item) => {
     if (known.has(item.id)) return item
     const category = item.categoryId as string
+    if (category === 'videojuegos') return { ...item, detailsQueued: true } as AnyItem
     if (category !== 'manga' && !OLD_COMIC_CATEGORIES.has(category)) return item
     const type = OLD_COMIC_CATEGORIES.has(category) ? { comicType: category } : {}
     return { ...item, ...type, categoryId: 'manga', detailsQueued: true } as AnyItem
@@ -19,7 +20,8 @@ export function queueImported(before: AnyItem[], after: AnyItem[]): AnyItem[] {
 }
 
 export const lacksDetails = (i: AnyItem) =>
-  i.categoryId === 'manga' && (!i.cover || !(i as { pubStatus?: string }).pubStatus)
+  (i.categoryId === 'manga' && (!i.cover || !(i as { pubStatus?: string }).pubStatus)) ||
+  (i.categoryId === 'videojuegos' && (!i.cover || !i.releaseDate))
 
 type ComicType = 'manga' | 'manhwa' | 'manhua'
 type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>

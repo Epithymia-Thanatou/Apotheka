@@ -7,12 +7,13 @@ const item = (id: string, categoryId: string) => ({ id, categoryId, title: id })
 const hit = (id: string, title: string, originalLanguage = 'ko'): MdManga => ({ id, type: 'manga', attributes: { title: { en: title }, originalLanguage } })
 
 describe('queueImported', () => {
-  it('queues only newly imported comics', () => {
+  it('queues only newly imported comics and games', () => {
     const old = item('a', 'manga')
-    const out = queueImported([old], [old, item('b', 'manhwa'), item('c', 'videojuegos')])
+    const out = queueImported([old], [old, item('b', 'manhwa'), item('c', 'videojuegos'), item('d', 'libros')])
     expect(out[0].detailsQueued).toBeUndefined()
     expect(out[1]).toMatchObject({ categoryId: 'manga', comicType: 'manhwa', detailsQueued: true })
-    expect(out[2].detailsQueued).toBeUndefined()
+    expect(out[2]).toMatchObject({ categoryId: 'videojuegos', detailsQueued: true })
+    expect(out[3].detailsQueued).toBeUndefined()
   })
 })
 

@@ -1,3 +1,4 @@
+import { playedKind } from '../types/helpers'
 import type { AnyItem } from '../types/entities'
 import type { CategoryId } from '../types/items'
 import {
@@ -54,6 +55,12 @@ export function getUniversalStatusOptions(categoryId: string): UniversalStatusOp
     default:
       return []
   }
+}
+
+/** Status tabs: every kind of "Played" game belongs to the Played tab. */
+export function getStatusTabValue(item: AnyItem): string {
+  const value = getUniversalStatusValue(item)
+  return item.categoryId === 'videojuegos' && playedKind(item.gameStatus) ? 'played' : value
 }
 
 export function getUniversalStatusValue(item: AnyItem): string {
@@ -118,8 +125,8 @@ export type StatusTone = 'planned' | 'progress' | 'done' | 'paused' | 'dropped'
 
 export function statusTone(value: string): StatusTone {
   if (/^(playing|watching|reading|listening|preordered)$/.test(value)) return 'progress'
-  if (/^(completed|finished|played|watched|listened|owned)$/.test(value)) return 'done'
-  if (/^(paused|on_hold|hiatus|sold)$/.test(value)) return 'paused'
+  if (/^(completed|finished|played|retired|watched|listened|owned)$/.test(value)) return 'done'
+  if (/^(paused|shelved|on_hold|hiatus|sold)$/.test(value)) return 'paused'
   if (value === 'dropped') return 'dropped'
   return 'planned'
 }

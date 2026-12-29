@@ -78,7 +78,7 @@ describe('Tonkatsu Box collections', () => {
   })
 
   it('sets each library\'s own status', () => {
-    expect(statusFields('videojuegos', 'paused')).toEqual({ gameStatus: 'backlog' })
+    expect(statusFields('videojuegos', 'paused')).toEqual({ gameStatus: 'shelved' })
     expect(statusFields('manhwa', 'done')).toEqual({ mangaStatus: 'completed' })
     expect(statusFields('musica', 'done')).toEqual({ consumed: true })
   })

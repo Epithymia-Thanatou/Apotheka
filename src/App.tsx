@@ -1,8 +1,10 @@
+import { playedKind } from './types/helpers'
 import { ComicAutoFill } from './components/ComicAutoFill'
 import { useLocalImages } from './hooks/useLocalImages'
 import { useComicDetails } from './hooks/useComicDetails'
 import { ComicDetailsReview } from './components/ComicDetailsReview'
 import { lacksDetails } from './utils/comicDetails'
+import { hasIgdbKeys } from './utils/gameDetails'
 import { SearchIcon } from './icons'
 import { ALL_COMIC_TYPES, COMIC_TYPE_LABELS } from './utils/comicTypes'
 import type { ComicType } from './types/items'
@@ -38,7 +40,7 @@ import {
 } from './types'
 
 import ItemCard from './ItemCard'
-import { getUniversalStatusOptions, getUniversalStatusValue } from './utils/statusUniversal'
+import { getStatusTabValue, getUniversalStatusOptions } from './utils/statusUniversal'
 import LibraryControls from './components/LibraryControls'
 import PageControls from './components/PageControls'
 import { airingWeekday, isCurrentlyAiring } from './utils/airing'
@@ -524,9 +526,14 @@ function App() {
   usePriceWatch({ loaded, items, settings, setItems, skipHistoryRef })
   useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
   useLocalImages({ loaded, items, setItems, skipHistoryRef, setToast })
-  const comicDetails = useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast })
-  const findDetailsForComics = () => {
-    setItems((prev) => prev.map((i) => (lacksDetails(i) && !i.detailsMatch ? { ...i, detailsQueued: true } as AnyItem : i)))
+  const igdbKeys = { igdbId: settings.igdbClientId, igdbSecret: settings.igdbClientSecret }
+  const comicDetails = useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast, keys: igdbKeys })
+  const findMissingDetails = () => {
+    if (activeCategory === 'videojuegos' && !hasIgdbKeys(igdbKeys)) {
+      setToast(t('Add your IGDB keys in Settings, under Integrations.'))
+      return
+    }
+    setItems((prev) => prev.map((i) => (i.categoryId === activeCategory && lacksDetails(i) && !i.detailsMatch ? { ...i, detailsQueued: true } as AnyItem : i)))
     setToast(t('Looking up details…'))
   }
   useDesktopShell(loaded, settings, () => setQuickAddOpen(true), setToast)
@@ -631,7 +638,7 @@ function App() {
       let filtered = filterAndSort(scopedItems, search, filterTags, filterStatus, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree)
       if (statusFilter) {
         const own = statusFilter.startsWith('custom:') ? statusFilter.slice(7) : null
-        filtered = filtered.filter((it) => own ? activeCustomStatus(it, customStatusMap)?.id === own : getUniversalStatusValue(it) === statusFilter)
+        filtered = filtered.filter((it) => own ? activeCustomStatus(it, customStatusMap)?.id === own : getStatusTabValue(it) === statusFilter)
       }
       filtered = filtered.filter(matchesComicType)
       if (!activeSmartList) return filtered
@@ -1695,12 +1702,13 @@ function App() {
   type PageChip = { key: string; label: string; count: number; active: boolean; onClick: () => void; accent?: boolean }
   const buildCategoryChips = (): PageChip[] => {
     const options = getUniversalStatusOptions(activeCategory)
+      .filter((o) => !(activeCategory === 'videojuegos' && playedKind(o.value as GameStatus)))
     if (options.length === 0) return []
     return [
       { key: 'all', label: t('All'), count: typedItems.length, active: !statusFilter, onClick: () => setStatusFilter(null) },
       ...options.map((o) => ({
         key: o.value, label: o.label,
-        count: typedItems.filter((i) => getUniversalStatusValue(i) === o.value).length,
+        count: typedItems.filter((i) => getStatusTabValue(i) === o.value).length,
         active: statusFilter === o.value,
         onClick: () => setStatusFilter(statusFilter === o.value ? null : o.value),
       })),
@@ -1848,7 +1856,7 @@ function App() {
         onSmartList={setActiveSmartListId}
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
-          ...(activeCategory === 'manga' ? [{ label: tk('Find details'), icon: <SearchIcon />, onClick: findDetailsForComics }] : []),
+          ...(activeCategory === 'manga' || activeCategory === 'videojuegos' ? [{ label: tk('Find details'), icon: <SearchIcon />, onClick: findMissingDetails }] : []),
           ...(activeCategory === 'libros' ? [{ label: tk('Reading log'), icon: <CalendarIcon />, onClick: () => setToolModal('readingLog') }] : []),
           ...(activeCategory === 'musica' ? [
             { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
@@ -2807,7 +2815,7 @@ function App() {
 
       <ToolModals open={toolModal} onClose={() => setToolModal(null)} items={items} setItems={setItems} collections={collections} musicArtists={musicArtists} setMusicArtists={setMusicArtists} settings={settings} setSettings={setSettings} setToast={setToast} onOpenItem={navigateToItem} tierLists={tierLists} setTierLists={setTierLists} />
 
-      <ComicDetailsReview items={items} setItems={setItems} remaining={comicDetails.remaining} />
+      <ComicDetailsReview items={items} setItems={setItems} remaining={comicDetails.remaining} keys={igdbKeys} />
 
       {toast && <Toast message={toast} />}
 

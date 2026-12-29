@@ -146,7 +146,7 @@ const STATUS_ALIASES: Record<string, Record<string, string>> = {
     'playing': 'playing', 'currently playing': 'playing',
     'played': 'played', 'beaten': 'played', 'finished': 'completed',
     'completed': 'completed', '100%': 'completed',
-    'abandoned': 'dropped', 'on hold': 'played', 'shelved': 'played',
+    'abandoned': 'dropped', 'dropped': 'dropped', 'on hold': 'shelved', 'shelved': 'shelved', 'retired': 'retired',
   },
   libros: {
     'to read': 'plan_to_read', 'to-read': 'plan_to_read', 'want to read': 'plan_to_read',

@@ -3,7 +3,7 @@ import { colIndex, parseCsv } from './csv'
 import type { LauncherGame } from './launcherImport'
 
 const STATUS: Record<string, GameStatus> = {
-  'not played': 'backlog', 'plan to play': 'backlog', 'on hold': 'backlog',
+  'not played': 'backlog', 'plan to play': 'backlog', 'on hold': 'shelved',
   'playing': 'playing', 'played': 'played', 'beaten': 'completed', 'completed': 'completed', 'abandoned': 'dropped',
 }
 

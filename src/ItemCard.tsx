@@ -2,7 +2,7 @@ import { useRatingText } from './app/ratingScale'
 import { useCustomStatusName } from './app/customStatuses'
 import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
-import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
+import { getGameStatus, playedKind, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
 import { useLongPress } from './utils/useLongPress'
 import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField, CollectionField } from './types'
 import { getUniversalStatusValue, statusTone } from './utils/statusUniversal'
@@ -95,10 +95,11 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
 
   const line = getCategoryLine(item)
 
+  const kind = gs && !customStatusName(item) ? playedKind(item.gameStatus) : null
   const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? vns ?? own
-  const statusLabel = (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label ?? own?.label
+  const statusLabel = (kind ? getGameStatus('played').label : undefined) ?? (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label ?? own?.label
     ?? (showMovieStatus ? (item.consumed ? t('Watched') : t('Not watched')) : null)
-  const tone = statusLabel ? statusTone(getUniversalStatusValue(item)) : null
+  const tone = statusLabel ? statusTone(kind ? 'played' : getUniversalStatusValue(item)) : null
   const musicYearType = isMusic
     ? [mf!.releaseYear ? musicYear : '', mf!.type && item.musicType ? getMusicTypeLabel(item.musicType) : ''].filter(Boolean).join(' · ')
     : ''
@@ -179,6 +180,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
         {(statusLabel || details.length > 0) && (
           <p className="card-line" title={[statusLabel, ...details.map((d) => (isMusic && d === shortArtists(item.artist) ? item.artist ?? d : d))].filter(Boolean).join(' · ')}>
             {statusLabel && <span className={`card-status tone-${tone}`}>{statusLabel}</span>}
+            {kind && <span className={`played-tag played-${kind}`}>{gs!.label}</span>}
             {details.length > 0 && <span className="card-details">{details.join(' · ')}</span>}
           </p>
         )}

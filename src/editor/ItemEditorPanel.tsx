@@ -1,3 +1,4 @@
+import { playedKind } from '../types/helpers'
 import CollectibleEditorSection from '../collectibles/CollectibleEditorSection'
 import { isCollectibleCategory } from '../types/items'
 import { useEffect, useState } from 'react'
@@ -360,7 +361,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                         return parts.length > 0 ? <p className="pd-line">{parts.join(' · ')}</p> : null
                       })()}
                       {isVideojuegos && playTime && <p className="pd-line">{t('{playTime}h played', { playTime: playTime })}</p>}
-                      {isVideojuegos && gameStatus && <p className="pd-line pd-status">{optionLabel(GAME_STATUS_OPTIONS, gameStatus)}</p>}
+                      {isVideojuegos && gameStatus && <p className="pd-line pd-status">{playedKind(gameStatus) && `${optionLabel(GAME_STATUS_OPTIONS, 'played')} · `}{optionLabel(GAME_STATUS_OPTIONS, gameStatus)}</p>}
                       {activeCategory === 'peliculas' && consumed && <p className="pd-line pd-status">{t('Watched')}{timesWatched && ` · ${timesWatched}x`}</p>}
                       {(activeCategory === 'anime' || activeCategory === 'donghua') && (
                         <>

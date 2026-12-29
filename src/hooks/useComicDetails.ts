@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
 import type { AnyItem } from '../types'
-import { findComicDetails } from '../utils/comicDetails'
+import { findDetails, hasIgdbKeys, type IgdbKeys } from '../utils/gameDetails'
 import { t } from '../i18n'
 
 interface Options {
@@ -9,18 +9,22 @@ interface Options {
   setItems: Dispatch<SetStateAction<AnyItem[]>>
   skipHistoryRef: MutableRefObject<boolean>
   setToast: (msg: string) => void
+  keys: IgdbKeys
 }
 
 const GAP_MS = 2500
 const MAX_FAILURES = 5
 
-export function useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast }: Options) {
+export function useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast, keys }: Options) {
+  const keysRef = useRef(keys)
+  keysRef.current = keys
   const itemsRef = useRef(items)
   itemsRef.current = items
   const running = useRef(false)
   const failed = useRef(new Set<string>())
   const [remaining, setRemaining] = useState(0)
-  const waiting = (i: AnyItem) => !!i.detailsQueued && !failed.current.has(i.id)
+  const waiting = (i: AnyItem) => !!i.detailsQueued && !failed.current.has(i.id) &&
+    (i.categoryId !== 'videojuegos' || hasIgdbKeys(keysRef.current))
   const queued = items.filter(waiting).length
 
   useEffect(() => {
@@ -34,7 +38,7 @@ export function useComicDetails({ loaded, items, setItems, skipHistoryRef, setTo
           const item = itemsRef.current.find(waiting)
           if (!item) break
           setRemaining(itemsRef.current.filter(waiting).length)
-          const r = await findComicDetails(item).catch(() => ({ failed: true, match: undefined }))
+          const r = await findDetails(item, keysRef.current).catch(() => ({ failed: true, match: undefined }))
           if (r.failed) {
             failures++
             failed.current.add(item.id)

@@ -1,3 +1,4 @@
+import { playedKind } from '../types/helpers'
 import { createElement, type ReactNode } from 'react'
 import { CompactIcon, GridIcon, ListIcon } from '../icons'
 import type { AnyItem, CategoryId, GameStatus, Platform } from '../types'
@@ -207,7 +208,7 @@ export function filterAndSort<T extends AnyItem>(list: T[], search: string, filt
     })
   }
   if (filterTags.length > 0) result = result.filter((i) => i.tags?.some((t: string) => filterTags.includes(t)))
-  if (filterStatus.length > 0) result = result.filter((i) => filterStatus.includes(i.gameStatus || 'backlog'))
+  if (filterStatus.length > 0) result = result.filter((i) => filterStatus.includes(i.gameStatus || 'backlog') || (filterStatus.includes('played') && !!playedKind(i.gameStatus)))
   if (filterPlatforms.length > 0) result = result.filter((i) => i.platforms?.some((p: string) => filterPlatforms.includes(p)))
   if (filterGenres.length > 0) result = result.filter((i) => i.genres?.some((g: string) => filterGenres.includes(g)))
   if (minRating > 0) result = result.filter((i) => (i.rating ?? 0) >= minRating)

@@ -18,7 +18,7 @@ const num = (v: unknown): number | undefined => {
 }
 
 const STATUS_VALUES: Partial<Record<CategoryId, Record<StatusTone, string>>> = {
-  videojuegos: { planned: 'backlog', progress: 'playing', done: 'completed', paused: 'backlog', dropped: 'dropped' },
+  videojuegos: { planned: 'backlog', progress: 'playing', done: 'completed', paused: 'shelved', dropped: 'dropped' },
   peliculas: { planned: 'unwatched', progress: 'unwatched', done: 'watched', paused: 'unwatched', dropped: 'unwatched' },
   musica: { planned: 'unlistened', progress: 'unlistened', done: 'listened', paused: 'unlistened', dropped: 'unlistened' },
   series: { planned: 'plan_to_watch', progress: 'watching', done: 'completed', paused: 'paused', dropped: 'dropped' },
