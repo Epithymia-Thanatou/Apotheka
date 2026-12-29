@@ -28,7 +28,7 @@ import { t } from '../i18n'
 
 export function assetSrc(value?: string | null): string | undefined {
   if (!value) return undefined
-  if (/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(value)) return value
+  if (/^(data:|https?:|file:|blob:|asset:|omnio-asset:)/i.test(value)) return value
 
   const assetsRoot = getTauriAssetsRoot()
   const convert = convertFileSrc
@@ -43,7 +43,7 @@ export function assetSrc(value?: string | null): string | undefined {
 
 export function thumbSrc(value?: string | null, width = 480): string | undefined {
   if (!value) return undefined
-  if (/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(value) || !getTauriAssetsRoot()) return assetSrc(value)
+  if (/^(data:|https?:|file:|blob:|asset:|omnio-asset:)/i.test(value) || !getTauriAssetsRoot()) return assetSrc(value)
   const url = convertFileSrc(value.replace(/\\/g, '/'), 'omnio-thumb')
   return url ? `${url}?w=${Math.round(width * (globalThis.devicePixelRatio || 1))}` : assetSrc(value)
 }
