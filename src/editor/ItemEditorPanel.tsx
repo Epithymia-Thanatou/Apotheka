@@ -547,11 +547,11 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   <span className="metadata-sources-hint">{t('Auto-fills title, cover, and category-specific fields')}</span>
                 </div>
                 <div className="metadata-sources-grid">
-                  {activeCategory === 'manga' && (
-                    <button type="button" className="metadata-source-btn" onClick={() => setActiveFetcher('auto-comics')}>
+                  {(activeCategory === 'manga' || activeCategory === 'videojuegos') && (
+                    <button type="button" className="metadata-source-btn" onClick={() => setActiveFetcher('auto-fill')}>
                       <span className="ms-text">
                         <span className="ms-name">{t('Auto fill')}</span>
-                        <span className="ms-desc">{t('Searches all sources and fills empty fields')}</span>
+                        <span className="ms-desc">{activeCategory === 'videojuegos' ? t('Searches IGDB and fills empty fields') : t('Searches all sources and fills empty fields')}</span>
                       </span>
                     </button>
                   )}

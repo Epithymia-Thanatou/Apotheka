@@ -2706,18 +2706,19 @@ function App() {
         />
       )}
 
-      {activeFetcher === 'auto-comics' && (
+      {activeFetcher === 'auto-fill' && (
         <ComicAutoFill
-          item={{
+          keys={igdbKeys}
+          item={activeCategory === 'videojuegos' ? buildItemFromForm(editingId ?? 'draft', 0) : {
             ...(editingItem ?? {}),
             id: editingId ?? 'draft', categoryId: activeCategory, title, cover, alternativeTitles, genres, releaseDate, releaseYear,
             authors: mangaAuthors, mangaArtists, mangaDescription, totalChapters, totalVolumes: totalVolumesM, pubStatus,
             comicType: (editingItem as { comicType?: string } | null)?.comicType,
           } as unknown as AnyItem}
-          onApply={(patch, coverPath) => {
+          onApply={(patch, coverPath, bannerPath) => {
             const { comicType: found } = patch as { comicType?: 'manga' | 'manhwa' | 'manhua' }
             if (found) setComicType(found)
-            applyFetchedPatch(patch, coverPath, undefined, t('Auto fill'))
+            applyFetchedPatch(patch, coverPath, bannerPath, t('Auto fill'))
           }}
           onClose={() => setActiveFetcher(null)}
         />

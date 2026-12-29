@@ -1,42 +1,49 @@
 import { useEffect, useState } from 'react'
 import type { AnyItem } from '../types'
-import { findComicDetails } from '../utils/comicDetails'
+import { findDetails, hasIgdbKeys, type IgdbKeys } from '../utils/gameDetails'
 import { fillEmpty } from '../utils/autoFill'
 import { assetBasename, downloadImageAsset } from '../utils/files'
 import { t } from '../i18n'
 
 interface Props {
   item: AnyItem
-  onApply: (patch: Partial<AnyItem>, coverPath?: string) => void
+  keys: IgdbKeys
+  onApply: (patch: Partial<AnyItem>, coverPath?: string, bannerPath?: string) => void
   onClose: () => void
 }
 
-type Result = Awaited<ReturnType<typeof findComicDetails>>
+type Result = Awaited<ReturnType<typeof findDetails>>
 
-export function ComicAutoFill({ item, onApply, onClose }: Props) {
+export function ComicAutoFill({ item, keys, onApply, onClose }: Props) {
+  const [igdb] = useState(keys)
   const [start] = useState(item)
   const [result, setResult] = useState<Result | null>(null)
-  const [busy, setBusy] = useState(true)
+  const needsKeys = item.categoryId === 'videojuegos' && !hasIgdbKeys(igdb)
+  const [busy, setBusy] = useState(!needsKeys)
 
   useEffect(() => {
     let live = true
-    void findComicDetails(start)
+    if (needsKeys) return
+    void findDetails(start, igdb)
       .catch((): Result => ({ failed: true }))
       .then((r) => { if (live) { setResult(r); setBusy(false) } })
     return () => { live = false }
-  }, [start])
+  }, [start, igdb, needsKeys])
 
   const apply = async (match: NonNullable<Result['match']>) => {
     setBusy(true)
     const cover = match.coverUrl && !start.cover
       ? await downloadImageAsset(match.coverUrl, start.categoryId, 'cover', assetBasename(start.title, 'cover'))
       : null
-    onApply(fillEmpty(start, match.patch as Partial<AnyItem>), cover ?? undefined)
+    const banner = match.bannerUrl && !start.bannerImage
+      ? await downloadImageAsset(match.bannerUrl, start.categoryId, 'banner', assetBasename(start.title, 'banner'))
+      : null
+    onApply(fillEmpty(start, match.patch as Partial<AnyItem>), cover ?? undefined, banner ?? undefined)
     onClose()
   }
   const choose = async (id: number) => {
     setBusy(true)
-    const r = await findComicDetails(start, undefined, id).catch((): Result => ({ failed: true }))
+    const r = await findDetails(start, igdb, id).catch((): Result => ({ failed: true }))
     if (r.match && !r.match.options) await apply(r.match)
     else { setResult(r); setBusy(false) }
   }
@@ -51,10 +58,11 @@ export function ComicAutoFill({ item, onApply, onClose }: Props) {
         </div>
         <div className="modal-body">
           {busy && <p>{t('Looking up details…')}</p>}
-          {!busy && !match && <p>{result?.failed ? t('Could not reach the sources. Try again later.') : t('Nothing new found.')}</p>}
+          {needsKeys && <p>{t('Add your IGDB keys in Settings, under Integrations.')}</p>}
+          {!needsKeys && !busy && !match && <p>{result?.failed ? t('Could not reach the sources. Try again later.') : t('Nothing new found.')}</p>}
           {!busy && match && !match.options && (
             <>
-              <p>{[match.patch.title, match.patch.comicType, match.patch.pubStatus].filter(Boolean).join(' · ')}</p>
+              <p>{[match.patch.title, match.patch.comicType, match.patch.pubStatus, match.patch.releaseDate].filter(Boolean).join(' · ')}</p>
               <p>{t('Found on: {sources}', { sources: (match.sources ?? []).join(', ') })}</p>
               <button type="button" className="secondary-btn" onClick={() => void apply(match)}>{t('Fill empty fields')}</button>
             </>
