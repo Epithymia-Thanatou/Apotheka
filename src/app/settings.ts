@@ -56,6 +56,8 @@ export interface Settings {
   defaultLayout: Layout
   language?: Language
   confirmDelete: boolean
+  /** Pairs of item ids marked "not duplicates". */
+  ignoredDuplicates?: string[]
   theme: ThemeName
   accent: AccentName
   density: DensityName

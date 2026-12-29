@@ -34,7 +34,7 @@ export function ComicDetailsReview({ items, setItems, remaining }: Props) {
       : null
     setItems((prev) => prev.map((i) => {
       if (i.id !== item.id) return i
-      const next = { ...i, ...fillEmpty(i, match.patch as Partial<AnyItem>), detailsMatch: undefined } as AnyItem
+      const next = { ...i, ...fillEmpty(i, match.patch as Partial<AnyItem>), detailsMatch: undefined, updatedAt: Date.now() } as AnyItem
       if (cover && !i.cover) next.cover = cover
       return next
     }))

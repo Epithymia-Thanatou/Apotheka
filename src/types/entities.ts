@@ -424,6 +424,7 @@ export interface AnyItem extends CollectibleFields {
   id: string
   categoryId: CategoryId
   title: string
+  updatedAt?: number
   favorite?: boolean
   pinnedAt?: number
   anilistId?: number

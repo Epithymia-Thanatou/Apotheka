@@ -68,6 +68,8 @@ export default function ToolModals({ open, onClose, items, setItems, collections
           items={items}
           onOpenItem={onOpenItem}
           onClose={onClose}
+          ignoredPairs={settings.ignoredDuplicates}
+          onIgnoredChange={(change) => setSettings((prev) => ({ ...prev, ignoredDuplicates: change(prev.ignoredDuplicates ?? []) }))}
         />
       )}
 

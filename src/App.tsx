@@ -1334,7 +1334,7 @@ function App() {
       const createdAt = oldItem?.createdAt ?? Date.now()
       const built = withSidecarFields(oldItem, withEfinishPolish(withGamePolish(withVnEndings(withPlaythroughs(withLibraryCustom(withBasedOn(buildItemFromForm(editingId, createdAt))))))))
       const withAuto = applyAutoStatus(oldItem ?? null, built, autoStatusOpts)
-      const updated = await persistItemImages(withAuto, saveImageFile)
+      const updated = { ...await persistItemImages(withAuto, saveImageFile), updatedAt: Date.now() }
       findOrphanedItemAssets(oldItem, updated).forEach(deleteAssetFile)
       setItems((prev) => prev.map((it) => (it.id === editingId ? updated : it)))
       if (viewing && viewing.id === editingId) setViewing(updated)

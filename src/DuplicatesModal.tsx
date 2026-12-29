@@ -1,78 +1,70 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
 import { CATEGORIES } from './categories'
-import { t } from './i18n'
+import { locale, t } from './i18n'
+import { TitleIndex, titleKeys } from './utils/similarTitles'
 
 interface Props {
   items: Item[]
   onOpenItem: (item: Item) => void
   onClose: () => void
-}
-
-function levenshtein(a: string, b: string): number {
-  if (a === b) return 0
-  if (!a.length) return b.length
-  if (!b.length) return a.length
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
-  let curr = new Array(b.length + 1).fill(0)
-  for (let i = 1; i <= a.length; i++) {
-    curr[0] = i
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
-    }
-    [prev, curr] = [curr, prev]
-  }
-  return prev[b.length]
-}
-
-function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/^(the|a|an|el|la|los|las)\s+/i, '')
-    .replace(/[^\w\s]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
+  ignoredPairs?: string[]
+  onIgnoredChange: (change: (keys: string[]) => string[]) => void
 }
 
 interface Pair {
   a: Item
   b: Item
-  distance: number
   ratio: number
 }
 
-function findDuplicates(items: Item[]): Pair[] {
-  const byCat: Record<string, Item[]> = {}
-  for (const it of items) {
-    if (!byCat[it.categoryId]) byCat[it.categoryId] = []
-    byCat[it.categoryId].push(it)
-  }
+/** Works in short slices so the window stays responsive. */
+function findDuplicates(items: Item[], onDone: (pairs: Pair[]) => void): () => void {
+  const indexes = new Map<string, { index: TitleIndex; items: Item[] }>()
   const pairs: Pair[] = []
-  for (const cat of Object.values(byCat)) {
-    for (let i = 0; i < cat.length; i++) {
-      const na = normalize(cat[i].title)
-      if (na.length < 3) continue
-      for (let j = i + 1; j < cat.length; j++) {
-        const nb = normalize(cat[j].title)
-        if (nb.length < 3) continue
-        const maxLen = Math.max(na.length, nb.length)
-        if (Math.abs(na.length - nb.length) / maxLen > 0.4) continue
-        const d = levenshtein(na, nb)
-        const ratio = d / maxLen
-        if (ratio <= 0.2) pairs.push({ a: cat[i], b: cat[j], distance: d, ratio })
-      }
+  let next = 0
+  let timer = 0
+  const step = () => {
+    const start = Date.now()
+    while (next < items.length && Date.now() - start < 30) {
+      const item = items[next++]
+      let group = indexes.get(item.categoryId)
+      if (!group) indexes.set(item.categoryId, group = { index: new TitleIndex(), items: [] })
+      const keys = titleKeys(item)
+      for (const [i, ratio] of group.index.search(keys)) pairs.push({ a: group.items[i], b: item, ratio })
+      group.index.add(keys)
+      group.items.push(item)
     }
+    if (next < items.length) timer = window.setTimeout(step, 0)
+    else onDone(pairs.sort((x, y) => x.ratio - y.ratio))
   }
-  pairs.sort((x, y) => x.ratio - y.ratio)
-  return pairs
+  timer = window.setTimeout(step, 0)
+  return () => window.clearTimeout(timer)
 }
 
-export default function DuplicatesModal({ items, onOpenItem, onClose }: Props) {
-  const [ignored, setIgnored] = useState<Set<string>>(new Set())
+const NOT_DETAILS = new Set(['id', 'categoryId', 'createdAt', 'updatedAt', 'pinnedAt', 'detailsMatch', 'detailsQueued', 'autoFillPending'])
 
-  const pairs = useMemo(() => findDuplicates(items), [items])
+function filledFields(item: Item): number {
+  return Object.entries(item).filter(([key, value]) =>
+    !NOT_DETAILS.has(key) && value !== undefined && value !== null && value !== '' && value !== false && value !== 0 &&
+    !(Array.isArray(value) && value.length === 0)).length
+}
+
+const lastChange = (item: Item) => item.updatedAt ?? item.createdAt
+
+export default function DuplicatesModal({ items, onOpenItem, onClose, ignoredPairs, onIgnoredChange }: Props) {
+  const ignored = new Set(ignoredPairs)
+
+  const [found, setFound] = useState<Pair[] | null>(null)
+  const sections = CATEGORIES.filter((c) => items.some((i) => i.categoryId === c.id))
+  const [section, setSection] = useState('')
+  const inSection = useMemo(() => items.filter((i) => i.categoryId === section), [items, section])
+  useEffect(() => {
+    setFound(null)
+    if (section) return findDuplicates(inSection, setFound)
+  }, [inSection, section])
+  const pairs = found ?? []
   const visible = pairs.filter((p) => !ignored.has(pairKey(p)))
 
   return (
@@ -86,19 +78,39 @@ export default function DuplicatesModal({ items, onOpenItem, onClose }: Props) {
           <p className="hint">
             {t('Titles that look close within the same category. Nothing is deleted here — this is a heads-up so you can open both, decide which to keep, and remove the other by hand.')}
           </p>
-          {visible.length === 0 && (
+          <label className="dup-section">
+            {t('Section')}
+            <select value={section} onChange={(e) => setSection(e.target.value)}>
+              <option value="" disabled>{t('Choose a section')}</option>
+              {sections.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </label>
+          {section !== '' && found === null && <p className="hint">{t('Checking titles…')}</p>}
+          {found !== null && visible.length === 0 && (
             <p className="hint" style={{ marginTop: 24 }}>
               {pairs.length === 0
                 ? t('No suspicious pairs. Your library looks clean.')
-                : t('All pairs dismissed for this session.')}
+                : t('All pairs here are marked as not related.')}
             </p>
+          )}
+          {pairs.length > visible.length && (
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                const here = new Set(pairs.map(pairKey))
+                onIgnoredChange((keys) => keys.filter((k) => !here.has(k)))
+              }}
+            >
+              {t('Show ignored pairs ({n})', { n: pairs.length - visible.length })}
+            </button>
           )}
           {visible.map((p) => (
             <DupRow
               key={pairKey(p)}
               pair={p}
               onOpen={(it) => { onOpenItem(it); onClose() }}
-              onIgnore={() => setIgnored((s) => new Set(s).add(pairKey(p)))}
+              onIgnore={() => onIgnoredChange((keys) => [...keys, pairKey(p)])}
             />
           ))}
         </div>
@@ -127,6 +139,7 @@ function DupRow({ pair, onOpen, onIgnore }: {
           </div>
           <div className="dup-title">{pair.a.title}</div>
         </button>
+        <DupInfo item={pair.a} other={pair.b} />
       </div>
       <div className="dup-mid">
         <span className="dup-similarity">{pct}%</span>
@@ -140,7 +153,22 @@ function DupRow({ pair, onOpen, onIgnore }: {
           </div>
           <div className="dup-title">{pair.b.title}</div>
         </button>
+        <DupInfo item={pair.b} other={pair.a} />
       </div>
+    </div>
+  )
+}
+
+/** The newer and the fuller copy of a pair are highlighted. */
+function DupInfo({ item, other }: { item: Item; other: Item }) {
+  const date = new Date(lastChange(item)).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
+  const filled = filledFields(item)
+  return (
+    <div className="dup-info">
+      <span className={lastChange(item) > lastChange(other) ? 'dup-best' : undefined}>
+        {item.updatedAt ? t('Updated {date}', { date }) : t('Added {date}', { date })}
+      </span>
+      <span className={filled > filledFields(other) ? 'dup-best' : undefined}>{t('{n} fields filled', { n: filled })}</span>
     </div>
   )
 }

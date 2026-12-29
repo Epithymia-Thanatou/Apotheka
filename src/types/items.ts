@@ -45,6 +45,7 @@ export interface BaseItem {
   categoryId: CategoryId
   title: string
   createdAt: number
+  updatedAt?: number
   favorite?: boolean
   pinnedAt?: number
   cover?: string

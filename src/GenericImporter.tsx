@@ -12,6 +12,7 @@ import {
   BOOK_STATUS_OPTIONS, OWN_STATUS_OPTIONS, VN_STATUS_OPTIONS, isCollectibleCategory, isMangaLike,
 } from './types'
 import { t } from './i18n'
+import { TitleIndex, titleKeys } from './utils/similarTitles'
 
 interface Props {
   existingItems: Item[]
@@ -344,11 +345,33 @@ export default function GenericImporter({ existingItems, onImport, onClose }: Pr
     for (const it of existingItems) s.add(`${it.categoryId}::${it.title.toLowerCase().trim()}`)
     return s
   }, [existingItems])
-  const readyItems = useMemo(() => {
-    if (!skipExisting) return parsedItems
-    return parsedItems.filter((i) => !existingKeys.has(`${i.categoryId}::${i.title.toLowerCase().trim()}`))
-  }, [parsedItems, skipExisting, existingKeys])
-  const dupCount = parsedItems.length - readyItems.length
+  const { uniqueItems, closeMatches, dupCount } = useMemo(() => {
+    const uniqueItems: Item[] = []
+    const closeMatches: { item: Item; match: string }[] = []
+    let dupCount = 0
+    if (!skipExisting) return { uniqueItems: parsedItems, closeMatches, dupCount }
+    const index = new TitleIndex()
+    const titles: string[] = []
+    for (const i of existingItems) {
+      if (i.categoryId !== targetCategory) continue
+      index.add(titleKeys(i))
+      titles.push(i.title)
+    }
+    for (const item of parsedItems) {
+      if (existingKeys.has(`${item.categoryId}::${item.title.toLowerCase().trim()}`)) { dupCount++; continue }
+      const keys = titleKeys(item)
+      const [closest] = [...index.search(keys)].sort((x, y) => x[1] - y[1])
+      const match = closest ? titles[closest[0]] : null
+      if (match === null) uniqueItems.push(item)
+      else closeMatches.push({ item, match })
+      // Later rows are also checked against this one.
+      index.add(keys)
+      titles.push(item.title)
+    }
+    return { uniqueItems, closeMatches, dupCount }
+  }, [parsedItems, skipExisting, existingItems, existingKeys, targetCategory])
+  const [included, setIncluded] = useState<Set<Item>>(new Set())
+  const readyItems = [...uniqueItems, ...closeMatches.map((c) => c.item).filter((i) => included.has(i))]
 
   const doImport = () => { onImport(readyItems); onClose() }
 
@@ -427,8 +450,29 @@ export default function GenericImporter({ existingItems, onImport, onClose }: Pr
 
               <label className="mal-skip" style={{ marginTop: 8 }}>
                 <input type="checkbox" checked={skipExisting} onChange={(e) => setSkipExisting(e.target.checked)} />
-                {t('Skip titles already in the target library (case-insensitive match)')}
+                {t('Skip duplicates and hold back close matches')}
               </label>
+              {closeMatches.length > 0 && (
+                <div className="import-preview">
+                  <span className="import-mapping-label">{t('{n} possible duplicates. Tick any you want to import anyway.', { n: closeMatches.length })}</span>
+                  <div style={{ maxHeight: 180, overflowY: 'auto' }}>
+                    {closeMatches.map(({ item, match }, idx) => (
+                      <label key={idx} className="mal-skip">
+                        <input
+                          type="checkbox"
+                          checked={included.has(item)}
+                          onChange={() => setIncluded((prev) => {
+                            const next = new Set(prev)
+                            if (!next.delete(item)) next.add(item)
+                            return next
+                          })}
+                        />
+                        {item.title} <span className="hint">≈ {match}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
                 <button type="button" className="secondary-btn" onClick={onClose}>{t('Cancel')}</button>
                 <button type="button" onClick={doImport} disabled={!hasTitle || readyItems.length === 0}
