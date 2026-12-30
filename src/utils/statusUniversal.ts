@@ -7,7 +7,6 @@ import {
   SERIES_STATUS_OPTIONS,
   MANGA_STATUS_OPTIONS,
   BOOK_STATUS_OPTIONS,
-  VN_STATUS_OPTIONS,
   OWN_STATUS_OPTIONS,
 } from '../types/options'
 import { isCollectibleCategory } from '../types/items'
@@ -32,6 +31,7 @@ export function getUniversalStatusOptions(categoryId: string): UniversalStatusOp
   if (isCollectibleCategory(categoryId)) return OWN_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
   switch (categoryId) {
     case 'videojuegos':
+    case 'visual_novels':
       return GAME_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
     case 'peliculas':
       return MOVIE_STATUS_OPTIONS
@@ -50,8 +50,6 @@ export function getUniversalStatusOptions(categoryId: string): UniversalStatusOp
       return MANGA_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
     case 'libros':
       return BOOK_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
-    case 'visual_novels':
-      return VN_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
     default:
       return []
   }
@@ -60,13 +58,14 @@ export function getUniversalStatusOptions(categoryId: string): UniversalStatusOp
 /** Status tabs: every kind of "Played" game belongs to the Played tab. */
 export function getStatusTabValue(item: AnyItem): string {
   const value = getUniversalStatusValue(item)
-  return item.categoryId === 'videojuegos' && playedKind(item.gameStatus) ? 'played' : value
+  return (item.categoryId === 'videojuegos' || item.categoryId === 'visual_novels') && playedKind(item.gameStatus) ? 'played' : value
 }
 
 export function getUniversalStatusValue(item: AnyItem): string {
   if (isCollectibleCategory(item.categoryId)) return item.ownStatus ?? 'owned'
   switch (item.categoryId) {
     case 'videojuegos':
+    case 'visual_novels':
       return item.gameStatus ?? 'backlog'
     case 'peliculas':
       return item.consumed ? 'watched' : 'unwatched'
@@ -85,8 +84,6 @@ export function getUniversalStatusValue(item: AnyItem): string {
       return item.mangaStatus ?? 'plan_to_read'
     case 'libros':
       return item.bookStatus ?? 'plan_to_read'
-    case 'visual_novels':
-      return item.visualNovelStatus ?? 'plan_to_play'
     default:
       return ''
   }
@@ -96,6 +93,7 @@ export function patchItemStatus(categoryId: CategoryId, value: string): Partial<
   if (isCollectibleCategory(categoryId)) return { ownStatus: value as AnyItem['ownStatus'] }
   switch (categoryId) {
     case 'videojuegos':
+    case 'visual_novels':
       return { gameStatus: value as AnyItem['gameStatus'] }
     case 'peliculas':
       return { consumed: value === 'watched' }
@@ -114,8 +112,6 @@ export function patchItemStatus(categoryId: CategoryId, value: string): Partial<
       return { mangaStatus: value as AnyItem['mangaStatus'] }
     case 'libros':
       return { bookStatus: value as AnyItem['bookStatus'] }
-    case 'visual_novels':
-      return { visualNovelStatus: value as AnyItem['visualNovelStatus'] }
     default:
       return {}
   }

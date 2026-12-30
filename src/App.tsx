@@ -99,7 +99,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  ListIcon, GridIcon, CompactIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, CalendarIcon, DiscIcon,
+  ListIcon, GridIcon, CompactIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, PlusIcon, CalendarIcon, DiscIcon,
   StackIcon, XIcon,
 } from './icons'
 
@@ -284,7 +284,7 @@ function App() {
   const [statsCategory, setStatsCategory] = useState<CategoryId>(CATEGORIES[0].id)
 
   useEffect(() => {
-    if (settings.enabledCategories && settings.enabledCategories.length > 0 && !settings.enabledCategories.includes(activeCategory)) {
+    if (settings.enabledCategories && settings.enabledCategories.length > 0 && !settings.enabledCategories.includes(activeCategory === 'visual_novels' ? 'videojuegos' : activeCategory)) {
       const first = settings.enabledCategories[0]
       if (isCategoryId(first)) setActiveCategory(first)
     }
@@ -529,12 +529,12 @@ function App() {
   const igdbKeys = { igdbId: settings.igdbClientId, igdbSecret: settings.igdbClientSecret }
   const comicDetails = useComicDetails({ loaded, items, setItems, skipHistoryRef, setToast, keys: igdbKeys })
   const findMissingDetails = () => {
-    if (activeCategory === 'videojuegos' && !hasIgdbKeys(igdbKeys)) {
-      setToast(t('Add your IGDB keys in Settings, under Integrations.'))
-      return
-    }
-    setItems((prev) => prev.map((i) => (i.categoryId === activeCategory && lacksDetails(i) && !i.detailsMatch ? { ...i, detailsQueued: true } as AnyItem : i)))
-    setToast(t('Looking up details…'))
+    // The Games library holds visual novels too; those come from VNDB and need no IGDB keys.
+    const inGames = activeCategory === 'videojuegos' || activeCategory === 'visual_novels'
+    const wanted: string[] = inGames ? ['videojuegos', 'visual_novels'] : [activeCategory]
+    const noKeys = inGames && !hasIgdbKeys(igdbKeys)
+    setItems((prev) => prev.map((i) => (wanted.includes(i.categoryId) && !(noKeys && i.categoryId === 'videojuegos') && lacksDetails(i) && !i.detailsMatch ? { ...i, detailsQueued: true } as AnyItem : i)))
+    setToast(noKeys ? t('Add your IGDB keys in Settings, under Integrations.') : t('Looking up details…'))
   }
   useDesktopShell(loaded, settings, () => setQuickAddOpen(true), setToast)
 
@@ -600,13 +600,16 @@ function App() {
     })
   }
 
-  const current = CATEGORIES.find((c) => c.id === activeCategory)
-  const itemsInCategory = items.filter((i) => i.categoryId === activeCategory)
-  const isVideojuegos = activeCategory === 'videojuegos'
-  const isSeriesLike = activeCategory === 'series'
-  const isAnime = isAnimeLikeCategory(activeCategory)
-  const isManga = isMangaLike(activeCategory)
-  const categoryCollections = collections.filter((c) => c.categoryId === activeCategory)
+  const listCategory: CategoryId = activeCategory === 'visual_novels' ? 'videojuegos' : activeCategory
+  const [gameTypes, setGameTypes] = useState<string[]>(['videojuegos', 'visual_novels'])
+  const toggleGameType = (type: string) => setGameTypes((prev) => !prev.includes(type) ? [...prev, type] : prev.length > 1 ? prev.filter((x) => x !== type) : prev)
+  const current = CATEGORIES.find((c) => c.id === listCategory)
+  const itemsInCategory = items.filter((i) => i.categoryId === listCategory || (listCategory === 'videojuegos' && i.categoryId === 'visual_novels'))
+  const isVideojuegos = listCategory === 'videojuegos'
+  const isSeriesLike = listCategory === 'series'
+  const isAnime = isAnimeLikeCategory(listCategory)
+  const isManga = isMangaLike(listCategory)
+  const categoryCollections = collections.filter((c) => c.categoryId === listCategory)
   const activeCollection = collections.find((c) => c.id === activeCollectionId) || null
   const musicList = items.filter((i) => i.categoryId === 'musica')
 
@@ -614,7 +617,7 @@ function App() {
     ? (activeCollection.itemIds.map((id) => itemsInCategory.find((i) => i.id === id)).filter(Boolean) as Item[])
     : itemsInCategory
 
-  const matchesComicType = (i: Item) => activeCategory !== 'manga' || comicTypes.includes((i as { comicType?: ComicType }).comicType ?? 'manga')
+  const matchesComicType = (i: Item) => listCategory === 'videojuegos' ? gameTypes.includes(i.categoryId) : listCategory !== 'manga' || comicTypes.includes((i as { comicType?: ComicType }).comicType ?? 'manga')
   const typedItems = itemsInCategory.filter(matchesComicType)
   const toggleComicType = (type: ComicType) => setComicTypes((prev) => {
     if (!prev.includes(type)) return [...prev, type]
@@ -625,8 +628,8 @@ function App() {
   const availablePlatforms = Array.from(new Set(scopedItems.flatMap((i) => i.platforms || [])))
   const availableGenres = Array.from(new Set(scopedItems.flatMap((i) => i.genres || []))).sort()
   const effectiveCustomOrder = useMemo(
-    () => activeCollection ? activeCollection.itemIds : (customOrders[activeCategory] || []),
-    [activeCollection, customOrders, activeCategory],
+    () => activeCollection ? activeCollection.itemIds : (customOrders[listCategory] || []),
+    [activeCollection, customOrders, listCategory],
   )
   const activeSmartList = useMemo(
     () => (activeSmartListId ? smartLists.find((l) => l.id === activeSmartListId) ?? null : null),
@@ -644,9 +647,9 @@ function App() {
       if (!activeSmartList) return filtered
       return filtered.filter((it) => matchesSmartList(it, activeSmartList))
     },
-    [scopedItems, search, filterTags, filterStatus, statusFilter, customStatusMap, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList, activeCategory, comicTypes],
+    [scopedItems, search, filterTags, filterStatus, statusFilter, customStatusMap, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList, listCategory, comicTypes, gameTypes],
   )
-  const listViewKey = [activeCategory, activeCollectionId, search, sortBy, statusFilter, minRating, groupBy, layout, activeSmartList?.id, filterTags.join(), filterStatus.join(), filterPlatforms.join(), filterGenres.join(), comicTypes.join()].join('|')
+  const listViewKey = [listCategory, activeCollectionId, search, sortBy, statusFilter, minRating, groupBy, layout, activeSmartList?.id, filterTags.join(), filterStatus.join(), filterPlatforms.join(), filterGenres.join(), comicTypes.join(), gameTypes.join()].join('|')
   const progressiveList = useProgressiveList(visibleItems.length, listViewKey)
 
   const editingItem = items.find((i) => i.id === editingId) || null
@@ -815,7 +818,7 @@ function App() {
     } else if (activeCategory === 'libros') {
       t.bookStatus = bookStatus
     } else if (activeCategory === 'visual_novels') {
-      t.visualNovelStatus = visualNovelStatus
+      t.gameStatus = gameStatus
     } else if (activeCategory === 'musica' || activeCategory === 'peliculas') {
       t.consumed = consumed
     }
@@ -1694,15 +1697,15 @@ function App() {
   const exportShown = (kind: 'csv' | 'json') => {
     if (visibleItems.length === 0) return
     const activeList = activeSmartListId ? smartLists.find((l) => l.id === activeSmartListId) : null
-    const stem = activeList ? `omnio-${activeList.name.replace(/\s+/g, '-')}` : `omnio-${activeCategory}`
+    const stem = activeList ? `omnio-${activeList.name.replace(/\s+/g, '-')}` : `omnio-${listCategory}`
     if (kind === 'csv') void saveExportInApp(buildSingleCsv(visibleItems as Item[]), stem, 'csv', 'CSV')
     else void saveExportInApp(JSON.stringify(visibleItems, null, 2), stem, 'json', 'JSON')
   }
   const backToLibrary = () => setSpecialView('none')
   type PageChip = { key: string; label: string; count: number; active: boolean; onClick: () => void; accent?: boolean }
   const buildCategoryChips = (): PageChip[] => {
-    const options = getUniversalStatusOptions(activeCategory)
-      .filter((o) => !(activeCategory === 'videojuegos' && playedKind(o.value as GameStatus)))
+    const options = getUniversalStatusOptions(listCategory)
+      .filter((o) => !(listCategory === 'videojuegos' && playedKind(o.value as GameStatus)))
     if (options.length === 0) return []
     return [
       { key: 'all', label: t('All'), count: typedItems.length, active: !statusFilter, onClick: () => setStatusFilter(null) },
@@ -1712,7 +1715,7 @@ function App() {
         active: statusFilter === o.value,
         onClick: () => setStatusFilter(statusFilter === o.value ? null : o.value),
       })),
-      ...(customStatusMap[activeCategory] ?? []).map((c) => {
+      ...(customStatusMap[listCategory] ?? []).map((c) => {
         const key = `custom:${c.id}`
         return {
           key, label: c.name,
@@ -1845,26 +1848,26 @@ function App() {
         sortOptions={sortOptionsFor(activeCategory, !!activeCollection)}
         onSort={setSortByPersistent}
         groupBy={groupBy}
-        groupOptions={groupOptionsFor(activeCategory)}
+        groupOptions={groupOptionsFor(listCategory)}
         onGroupBy={setGroupBy}
         layout={layout}
         layoutOptions={availableViews.map((o) => ({ value: o.value, label: o.label, icon: o.icon }))}
         onLayout={setLayout}
         cardSize={layout === 'grid' ? cardSizeControl : undefined}
-        smartLists={smartLists.filter((l) => l.categoryId === 'all' || l.categoryId === activeCategory)}
+        smartLists={smartLists.filter((l) => l.categoryId === 'all' || l.categoryId === listCategory)}
         activeSmartListId={activeSmartListId}
         onSmartList={setActiveSmartListId}
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
-          ...(activeCategory === 'manga' || activeCategory === 'videojuegos' ? [{ label: tk('Find details'), icon: <SearchIcon />, onClick: findMissingDetails }] : []),
-          ...(activeCategory === 'libros' ? [{ label: tk('Reading log'), icon: <CalendarIcon />, onClick: () => setToolModal('readingLog') }] : []),
-          ...(activeCategory === 'musica' ? [
+          ...(listCategory === 'manga' || listCategory === 'videojuegos' ? [{ label: tk('Find details'), icon: <SearchIcon />, onClick: findMissingDetails }] : []),
+          ...(listCategory === 'libros' ? [{ label: tk('Reading log'), icon: <CalendarIcon />, onClick: () => setToolModal('readingLog') }] : []),
+          ...(listCategory === 'musica' ? [
             { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
             { label: tk('Upcoming concerts'), icon: <CalendarIcon />, onClick: () => setToolModal('upcomingConcerts') },
             { label: tk('Record value'), icon: <DiscIcon />, onClick: () => setToolModal('recordValue') },
           ] : []),
-          ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
-          ...(activeCategory === 'comics_west' ? [
+          ...(listCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }, { label: tk('Add visual novel'), icon: <PlusIcon />, onClick: () => { setEditingId(null); resetForm(); setBasedOnItemId(''); setActiveCategory('visual_novels'); setPanelOpen(true) } }] : []),
+          ...(listCategory === 'comics_west' ? [
             { label: tk('Weekly pull list'), icon: <CalendarIcon />, onClick: () => setToolModal('pullList') },
             { label: tk('Reading orders'), icon: <ListIcon />, onClick: () => setToolModal('readingOrders') },
           ] : []),
@@ -1880,7 +1883,7 @@ function App() {
             title={t('Airing anime grouped by weekday')}
           >{t('This season')}</button>
         ) : undefined}
-        onAdd={openAddPanel}
+        onAdd={() => { setActiveCategory(listCategory); openAddPanel() }}
       />
     )
     const chips = !activeCollectionId ? buildCategoryChips() : []
@@ -1889,7 +1892,16 @@ function App() {
       title: (activeCollectionId ? activeCollection?.name : label) ?? '',
       count,
       onBack: activeCollectionId ? () => { setActiveCollectionId(null); resetListControls() } : undefined,
-      actions: activeCategory === 'manga' ? (
+      actions: listCategory === 'videojuegos' ? (
+        <>
+          <div className="seg" role="group" aria-label={t('Type')}>
+            {([['videojuegos', t('Games')], ['visual_novels', t('Visual Novels')]] as const).map(([id, label]) => (
+              <button key={id} type="button" className={gameTypes.includes(id) ? 'on' : ''} aria-pressed={gameTypes.includes(id)} onClick={() => toggleGameType(id)}>{label}</button>
+            ))}
+          </div>
+          {libActions}
+        </>
+      ) : listCategory === 'manga' ? (
         <>
           <div className="seg" role="group" aria-label={t('Type')}>
             {ALL_COMIC_TYPES.map((type) => (
@@ -1977,7 +1989,7 @@ function App() {
     },
     onHide: () => setSettings((s) => ({ ...s, gettingStarted: 'hidden' })),
   } : null
-  const libraryView = <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />
+  const libraryView = <LibraryView activeCategory={listCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />
   const detailView = viewing ? (
     <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
     <SpoilerContext.Provider value={!!settings.hideSpoilers}>
@@ -2113,6 +2125,7 @@ function App() {
           onDropItemOnLibrary={(itemId, targetCat) => {
             const it = items.find((x) => x.id === itemId)
             if (!it || it.categoryId === targetCat || !isCategoryId(targetCat)) return
+            if (it.categoryId === 'visual_novels' && targetCat === 'videojuegos') return
             setItems((prev) => prev.map((x) => (x.id === itemId ? { ...x, categoryId: targetCat } as AnyItem : x)))
             const label = CATEGORIES.find((c) => c.id === targetCat)?.label ?? targetCat
             setToast(t('Moved "{title}" to {label}', { title: it.title, label: label }))
@@ -2709,7 +2722,7 @@ function App() {
       {activeFetcher === 'auto-fill' && (
         <ComicAutoFill
           keys={igdbKeys}
-          item={activeCategory === 'videojuegos' ? buildItemFromForm(editingId ?? 'draft', 0) : {
+          item={activeCategory !== 'manga' ? buildItemFromForm(editingId ?? 'draft', 0) : {
             ...(editingItem ?? {}),
             id: editingId ?? 'draft', categoryId: activeCategory, title, cover, alternativeTitles, genres, releaseDate, releaseYear,
             authors: mangaAuthors, mangaArtists, mangaDescription, totalChapters, totalVolumes: totalVolumesM, pubStatus,

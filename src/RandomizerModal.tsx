@@ -19,7 +19,7 @@ interface Props {
 }
 
 function inBacklog(it: Item): boolean {
-  if (it.categoryId === 'videojuegos') return (it.gameStatus ?? 'backlog') === 'backlog'
+  if (it.categoryId === 'videojuegos' || it.categoryId === 'visual_novels') return (it.gameStatus ?? 'backlog') === 'backlog'
   if (it.categoryId === 'anime' || it.categoryId === 'donghua') return it.watchStatus === 'plan_to_watch'
   if (it.categoryId === 'series') return it.seriesStatus === 'plan_to_watch'
   if (['manga','manhwa','manhua','comics_west', 'light_novels'].includes(it.categoryId)) return it.mangaStatus === 'plan_to_read'

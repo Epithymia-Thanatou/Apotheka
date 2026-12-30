@@ -1,5 +1,5 @@
 import type { Item } from '../types'
-import { getAnimeStatus, getBookStatus, getGameStatus, getMangaStatus, getSeriesStatus, VN_STATUS_OPTIONS } from '../types'
+import { getAnimeStatus, getBookStatus, getGameStatus, getMangaStatus, getSeriesStatus } from '../types'
 
 export function statusOf(it: Item): string {
   if (it.gameStatus) return getGameStatus(it.gameStatus).label
@@ -7,7 +7,6 @@ export function statusOf(it: Item): string {
   if (it.seriesStatus) return getSeriesStatus(it.seriesStatus).label
   if (it.mangaStatus) return getMangaStatus(it.mangaStatus).label
   if (it.bookStatus) return getBookStatus(it.bookStatus).label
-  if (it.visualNovelStatus) return VN_STATUS_OPTIONS.find((o) => o.value === it.visualNovelStatus)?.label ?? ''
   return ''
 }
 

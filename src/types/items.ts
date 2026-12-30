@@ -256,6 +256,7 @@ export interface BookFields {
 }
 
 export interface VnFields {
+  gameStatus?: GameStatus
   visualNovelStatus?: VisualNovelStatus
   vnLength?: VnLength
   vnLengthHours?: string

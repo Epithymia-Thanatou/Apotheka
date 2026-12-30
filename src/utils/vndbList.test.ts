@@ -15,8 +15,8 @@ const entry = (fields: Partial<VndbListEntry>): VndbListEntry => ({
 describe('statusFromLabels', () => {
   it('maps the built-in labels, preferring finished', () => {
     expect(statusFromLabels(entry({}))).toBe('completed')
-    expect(statusFromLabels(entry({ labels: [{ id: 3, label: 'Stalled' }] }))).toBe('paused')
-    expect(statusFromLabels(entry({ labels: [{ id: 5, label: 'Wishlist' }, { id: 13, label: 'Waiting' }], vote: null }))).toBe('plan_to_play')
+    expect(statusFromLabels(entry({ labels: [{ id: 3, label: 'Stalled' }] }))).toBe('shelved')
+    expect(statusFromLabels(entry({ labels: [{ id: 5, label: 'Wishlist' }, { id: 13, label: 'Waiting' }], vote: null }))).toBe('backlog')
   })
   it('treats a vote with no status label as finished', () => {
     expect(statusFromLabels(entry({ labels: [{ id: 7, label: 'Voted' }] }))).toBe('completed')
@@ -37,7 +37,7 @@ describe('planVndbImport', () => {
     const plan = planVndbImport([entry({})], [], 1000)
     expect(plan.creates).toHaveLength(1)
     expect(plan.creates[0]).toMatchObject({
-      categoryId: 'visual_novels', title: 'Ever17', vndbId: 'v17', visualNovelStatus: 'completed',
+      categoryId: 'visual_novels', title: 'Ever17', vndbId: 'v17', gameStatus: 'completed',
       rating: 4.5, finishedAt: '2025-02-03', vnLengthHours: '30', devs: ['KID'], cover: 'https://t.vndb.org/cv/1.jpg',
     })
   })
@@ -46,7 +46,7 @@ describe('planVndbImport', () => {
     const mine = { id: 'mine', categoryId: 'visual_novels', title: 'ever 17', createdAt: 0, vnDescription: 'my notes' } as AnyItem
     const plan = planVndbImport([entry({})], [mine])
     expect(plan.creates).toHaveLength(0)
-    expect(plan.updates.get('mine')).toEqual({ vndbId: 'v17', visualNovelStatus: 'completed', rating: 4.5, startDate: '2025-01-02', finishedAt: '2025-02-03' })
+    expect(plan.updates.get('mine')).toEqual({ vndbId: 'v17', gameStatus: 'completed', rating: 4.5, startDate: '2025-01-02', finishedAt: '2025-02-03' })
   })
 
   it('skips blacklisted entries', () => {

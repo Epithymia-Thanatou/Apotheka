@@ -38,6 +38,9 @@ function sortCategories(): void {
 sortCategories()
 onLanguageChange(sortCategories)
 
+/** Libraries shown in menus. Visual novels live inside Games. */
+export const visibleCategories = () => CATEGORIES.filter((c) => c.id !== 'visual_novels')
+
 export const CATEGORY_ID_LIST: readonly CategoryId[] = CATEGORIES.map((c) => c.id)
 
 export const COMIC_CATEGORY_IDS = ['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'] as const satisfies readonly MangaCategoryId[]

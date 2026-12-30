@@ -9,7 +9,7 @@ import { useFolderPicker } from './components/FolderPickerHost'
 import {
   GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS,
   ANIME_STATUS_OPTIONS, SERIES_STATUS_OPTIONS,
-  BOOK_STATUS_OPTIONS, OWN_STATUS_OPTIONS, VN_STATUS_OPTIONS, isCollectibleCategory, isMangaLike,
+  BOOK_STATUS_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory, isMangaLike,
 } from './types'
 import { t } from './i18n'
 import { TitleIndex, titleKeys } from './utils/similarTitles'
@@ -170,8 +170,7 @@ function mapStatus(raw: string, categoryId: string): string | undefined {
   const aliasMap = STATUS_ALIASES[categoryId] ?? STATUS_ALIASES[isCollectibleCategory(categoryId) ? 'collection' : categoryId === 'donghua' ? 'anime' : categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels' ? 'manga' : '']
   if (aliasMap && aliasMap[n]) return aliasMap[n]
   const opts: readonly { value: string; label: string }[] = isCollectibleCategory(categoryId) ? OWN_STATUS_OPTIONS
-    : categoryId === 'visual_novels' ? VN_STATUS_OPTIONS
-    : categoryId === 'videojuegos' ? GAME_STATUS_OPTIONS
+    : categoryId === 'videojuegos' || categoryId === 'visual_novels' ? GAME_STATUS_OPTIONS
     : categoryId === 'anime' || categoryId === 'donghua' ? ANIME_STATUS_OPTIONS
     : categoryId === 'series' ? SERIES_STATUS_OPTIONS
     : categoryId === 'libros' ? BOOK_STATUS_OPTIONS
@@ -253,11 +252,10 @@ export function toItem(row: string[], mapping: FieldTarget[], targetCategory: Ca
   if (statusRaw) {
     const mapped = mapStatus(statusRaw, categoryId)
     if (mapped) {
-      if (categoryId === 'videojuegos') item.gameStatus = mapped as Item['gameStatus']
+      if (categoryId === 'videojuegos' || categoryId === 'visual_novels') item.gameStatus = mapped as Item['gameStatus']
       else if (categoryId === 'anime' || categoryId === 'donghua') item.watchStatus = mapped as Item['watchStatus']
       else if (categoryId === 'series') item.seriesStatus = mapped as Item['seriesStatus']
       else if (categoryId === 'libros') item.bookStatus = mapped as Item['bookStatus']
-      else if (categoryId === 'visual_novels') item.visualNovelStatus = mapped as Item['visualNovelStatus']
       else if (isCollectibleCategory(categoryId)) item.ownStatus = mapped as Item['ownStatus']
       else if (isMangaLike(categoryId)) item.mangaStatus = mapped as Item['mangaStatus']
     }

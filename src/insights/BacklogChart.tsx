@@ -31,7 +31,6 @@ function isFinished(it: Item): boolean {
   if (it.seriesStatus === 'completed') return true
   if (it.mangaStatus === 'completed') return true
   if (it.bookStatus === 'completed') return true
-  if (it.visualNovelStatus === 'completed') return true
   if (it.consumed === true && (it.categoryId === 'musica' || it.categoryId === 'peliculas')) return true
   return false
 }

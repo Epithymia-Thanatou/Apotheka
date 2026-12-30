@@ -57,8 +57,8 @@ export function applyAutoStatus(prev: AnyItem | null, next: AnyItem, opts: AutoS
       break
     }
     case 'visual_novels': {
-      if (isUnfinishedVn(next.visualNovelStatus)) {
-        patched.visualNovelStatus = 'completed'
+      if (isUnfinishedVn(next.gameStatus)) {
+        patched.gameStatus = 'completed'
         touched = true
       }
       break
@@ -95,5 +95,5 @@ function isUnfinishedBook(s: string | undefined): boolean {
   return s === undefined || s === 'plan_to_read' || s === 'reading'
 }
 function isUnfinishedVn(s: string | undefined): boolean {
-  return s === undefined || s === 'plan_to_play' || s === 'playing' || s === 'on_hold'
+  return s === undefined || s === 'backlog' || s === 'playing'
 }

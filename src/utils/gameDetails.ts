@@ -2,6 +2,7 @@ import type { AnyItem } from '../types'
 import { titleMatches } from './autoFill'
 import { findComicDetails } from './comicDetails'
 import { gameToPatch, IMG, type Game } from './igdb'
+import { findVnDetails } from './vnDetails'
 
 export interface IgdbKeys { igdbId?: string; igdbSecret?: string }
 
@@ -52,6 +53,7 @@ export async function findGameDetails(
 }
 
 export function findDetails(item: AnyItem, keys: IgdbKeys, chosenId?: number): Promise<Result> {
+  if (item.categoryId === 'visual_novels') return findVnDetails(item, undefined, chosenId)
   return item.categoryId === 'videojuegos'
     ? findGameDetails(item, keys, undefined, chosenId)
     : findComicDetails(item, undefined, chosenId)

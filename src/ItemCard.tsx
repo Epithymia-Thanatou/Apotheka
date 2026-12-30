@@ -2,7 +2,7 @@ import { useRatingText } from './app/ratingScale'
 import { useCustomStatusName } from './app/customStatuses'
 import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
-import { getGameStatus, playedKind, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
+import { getGameStatus, playedKind, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
 import { useLongPress } from './utils/useLongPress'
 import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField, CollectionField } from './types'
 import { getUniversalStatusValue, statusTone } from './utils/statusUniversal'
@@ -79,12 +79,11 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const showTags = isGame ? gf!.tags : isMusic ? mf!.tags : isManga ? mgf!.tags : isMovie ? movf!.tags : isAnime ? anf!.tags : isSeries ? sf!.tags : isBook ? bf!.tags : isVn ? vf!.tags : isCollection ? cf!.tags : true
   const mangaAuthorsList = (item as unknown as { mangaAuthors?: string[] }).mangaAuthors
   const showMangaAuthors = isManga && mgf!.authors && mangaAuthorsList && mangaAuthorsList.length > 0
-  const gs = isGame && gf!.status ? getGameStatus(item.gameStatus) : null
+  const gs = (isGame && gf!.status) || (isVn && vf!.status) ? getGameStatus(item.gameStatus) : null
   const ms = isManga && mgf!.status ? getMangaStatus(item.mangaStatus) : null
   const as = isAnime && anf!.status ? getAnimeStatus(item.watchStatus) : null
   const ss = isSeries && sf!.status ? getSeriesStatus(item.seriesStatus) : null
   const bs = isBook && bf!.status ? getBookStatus(item.bookStatus) : null
-  const vns = isVn && vf!.status ? (VN_STATUS_OPTIONS.find((s) => s.value === (item.visualNovelStatus ?? 'plan_to_play')) ?? null) : null
   const own = isCollection && cf!.status ? (OWN_STATUS_OPTIONS.find((s) => s.value === (item.ownStatus ?? 'owned')) ?? null) : null
   const vnLength = isVn && vf!.length && item.vnLength ? (VN_LENGTH_OPTIONS.find((l) => l.value === item.vnLength)?.label ?? null) : null
   const showMovieStatus = isMovie && movf!.status
@@ -96,8 +95,8 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const line = getCategoryLine(item)
 
   const kind = gs && !customStatusName(item) ? playedKind(item.gameStatus) : null
-  const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? vns ?? own
-  const statusLabel = (kind ? getGameStatus('played').label : undefined) ?? (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label ?? own?.label
+  const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? own
+  const statusLabel = (kind ? getGameStatus('played').label : undefined) ?? (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? own?.label
     ?? (showMovieStatus ? (item.consumed ? t('Watched') : t('Not watched')) : null)
   const tone = statusLabel ? statusTone(kind ? 'played' : getUniversalStatusValue(item)) : null
   const musicYearType = isMusic
@@ -112,6 +111,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
     !isMusic && showLine ? line : '',
     vnLength ?? '',
     item.categoryId === 'manga' ? { manga: 'Manga', manhwa: 'Manhwa', manhua: 'Manhua' }[item.comicType ?? 'manga'] : '',
+    isVn ? t('Visual Novel') : isGame ? t('Game') : '',
     isVn && vf!.year ? item.releaseYear ?? '' : '',
   ].filter(Boolean)
   const ratingText = showRating && item.rating ? rateText(item.rating, item.categoryId) : ''

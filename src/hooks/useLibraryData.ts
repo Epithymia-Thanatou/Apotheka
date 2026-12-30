@@ -62,7 +62,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
 
     skipHistoryRef.current = true
     setItems(stripHowLongToBeat(moved.items))
-    setCollections((data?.collections ?? []).map((c) => c.categoryId === 'manhwa' || c.categoryId === 'manhua' ? { ...c, categoryId: 'manga' as const } : c))
+    setCollections((data?.collections ?? []).map((c) => c.categoryId === 'manhwa' || c.categoryId === 'manhua' ? { ...c, categoryId: 'manga' as const } : c.categoryId === 'visual_novels' ? { ...c, categoryId: 'videojuegos' as const } : c))
     setMusicArtists(moved.artists)
     setArcadeGames(data?.arcadeGames ?? [])
     setGachaGames(data?.gachaGames ?? [])

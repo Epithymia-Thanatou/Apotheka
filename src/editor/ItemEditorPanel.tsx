@@ -150,13 +150,13 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     setSingleCovers, setStartDate, setStartYear, setStoreLinks, setStudios, setSuggestedTags,
     setTags, setTimesWatched, setTitle, setTotalChapters, setTotalEpisodes, setTotalPages,
     setTotalVolumesM, setTracks, setTranslator, setViewings, setVinylCondition,
-    setVisualNovelStatus, setVnAliases, setVnCharacters, setVnCommunityRating, setVnCovers,
+    setVnAliases, setVnCharacters, setVnCommunityRating, setVnCovers,
     setVnDescription, setVnDevStatus, setVnEditions, setVnEndings, setVnEngine, setVnLanguages,
     setVnLength, setVnLengthHours, setVnOriginalLanguage, setVnPublishers, setVnReview,
     setVnScreenshots, setVnStaff, setVndbId, setVolumeCovers, setVolumesRead, setWatchStatus,
     setWatchedWhere, setWriters, showrunners, singleCovers, startDate, startYear, storeLinks,
     studios, suggestedTags, tags, timesWatched, title, totalChapters, totalEpisodes, totalPages,
-    totalVolumesM, tracks, translator, unitCount, viewings, vinylCondition, visualNovelStatus,
+    totalVolumesM, tracks, translator, unitCount, viewings, vinylCondition,
     vnAliases, vnCharacters, vnCommunityRating, vnCovers, vnDescription, vnDevStatus, vnEditions,
     wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes, licenses, setLicenses,
     vnEndings, vnEngine, vnLanguages, vnLength, vnLengthHours, vnOriginalLanguage, vnPublishers,
@@ -547,11 +547,11 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   <span className="metadata-sources-hint">{t('Auto-fills title, cover, and category-specific fields')}</span>
                 </div>
                 <div className="metadata-sources-grid">
-                  {(activeCategory === 'manga' || activeCategory === 'videojuegos') && (
+                  {(activeCategory === 'manga' || activeCategory === 'videojuegos' || activeCategory === 'visual_novels') && (
                     <button type="button" className="metadata-source-btn" onClick={() => setActiveFetcher('auto-fill')}>
                       <span className="ms-text">
                         <span className="ms-name">{t('Auto fill')}</span>
-                        <span className="ms-desc">{activeCategory === 'videojuegos' ? t('Searches IGDB and fills empty fields') : t('Searches all sources and fills empty fields')}</span>
+                        <span className="ms-desc">{activeCategory === 'visual_novels' ? t('Searches VNDB and fills empty fields') : activeCategory === 'videojuegos' ? t('Searches IGDB and fills empty fields') : t('Searches all sources and fills empty fields')}</span>
                       </span>
                     </button>
                   )}
@@ -940,7 +940,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               editingId={editingId}
               items={items}
               relatedCrossLibraryOptions={relatedCrossLibraryOptions}
-              visualNovelStatus={visualNovelStatus} setVisualNovelStatus={setVisualNovelStatus}
+              gameStatus={gameStatus} setGameStatus={setGameStatus}
               vnDescription={vnDescription} setVnDescription={setVnDescription}
               devs={devs} setDevs={setDevs}
               publishers={publishers} setPublishers={setPublishers}

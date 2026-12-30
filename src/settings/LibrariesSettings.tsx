@@ -1,6 +1,6 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
-import { CATEGORIES } from '../categories'
+import { CATEGORIES, visibleCategories } from '../categories'
 import { compareText, t } from '../i18n'
 import { ArcadeIcon, CategoryIcon, GachaIcon } from '../icons'
 import { SettingsGroup } from './SettingsLayout'
@@ -25,7 +25,7 @@ export default function LibrariesSettings({ settings, setSettings }: Props) {
     <SettingsGroup title={t('Enabled libraries')} description={t('Uncheck a library to hide it from Home and insights. Your data is preserved even if you disable one.')}>
       <div className="library-toggle-list settings-group-body">
         {[
-          ...CATEGORIES.map((cat) => {
+          ...visibleCategories().map((cat) => {
             const enabled = !settings.enabledCategories || settings.enabledCategories.includes(cat.id)
             return {
               key: cat.id, label: cat.label, hint: cat.id === 'light_novels' ? t('Web novels too') : undefined, checked: enabled, icon: <CategoryIcon id={cat.id} />,

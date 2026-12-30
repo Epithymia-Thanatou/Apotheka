@@ -2,12 +2,12 @@ import StatusSelect from './StatusSelect'
 import { useRef } from 'react'
 import type {
   Item, RelatedItem, RewatchEntry,
-  VisualNovelStatus, VnLength, VnStaffMember, VnStaffRole,
+  GameStatus, VnLength, VnStaffMember, VnStaffRole,
   VnCharacter, VnCharacterRole, VnCover, VnEdition, VnPublisher,
   VnScreenshot, VnDevStatus,
 } from '../../types'
 import {
-  VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS,
+  GAME_STATUS_OPTIONS, VN_LENGTH_OPTIONS,
   VN_STAFF_ROLE_OPTIONS, VN_CHARACTER_ROLE_OPTIONS,
   VN_ENGINE_SUGGESTIONS, VN_DEV_STATUS_OPTIONS,
   vnLangFlag, vnLangLabel,
@@ -28,7 +28,7 @@ export interface VisualNovelEditorSectionProps {
   editingId: string | null
   items: Item[]
   relatedCrossLibraryOptions: Item[]
-  visualNovelStatus: VisualNovelStatus;    setVisualNovelStatus: (v: VisualNovelStatus) => void
+  gameStatus: GameStatus;    setGameStatus: (v: GameStatus) => void
   vnDescription: string;                   setVnDescription: (v: string) => void
   devs: string[];                          setDevs: Setter<string[]>
   publishers: string[];                    setPublishers: Setter<string[]>
@@ -67,7 +67,7 @@ export interface VisualNovelEditorSectionProps {
 export default function VisualNovelEditorSection(props: VisualNovelEditorSectionProps) {
   const {
     editingId, items, relatedCrossLibraryOptions,
-    visualNovelStatus, setVisualNovelStatus,
+    gameStatus, setGameStatus,
     vnDescription, setVnDescription,
     devs, setDevs, publishers, setPublishers, vnPublishers, setVnPublishers,
     vnEngine, setVnEngine,
@@ -104,7 +104,7 @@ export default function VisualNovelEditorSection(props: VisualNovelEditorSection
       <div className="field-grid two">
         <div className="field-group">
           <label>{t('Status')}</label>
-          <StatusSelect options={VN_STATUS_OPTIONS} value={visualNovelStatus} onChange={(v) => setVisualNovelStatus(v)} />
+          <StatusSelect options={GAME_STATUS_OPTIONS} value={gameStatus} onChange={(v) => setGameStatus(v)} />
         </div>
         <div className="field-group">
           <label>{t('Development status')}</label>

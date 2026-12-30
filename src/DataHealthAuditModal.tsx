@@ -150,7 +150,7 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
   visual_novels: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
     { key: 'rating', label: t('Rating'), missing: (i) => !i.rating },
-    { key: 'vnStatus', label: t('Status'), missing: (i) => isEmptyString(i.visualNovelStatus) },
+    { key: 'vnStatus', label: t('Status'), missing: (i) => isEmptyString(i.gameStatus) },
     { key: 'devs', label: t('Developers'), missing: (i) => isEmptyArr(i.devs) },
     { key: 'releaseDate', label: t('Release date'), missing: (i) => isEmptyString(i.releaseDate) && isEmptyString(i.releaseYear) },
     { key: 'vnLength', label: t('Length'), missing: (i) => isEmptyString(i.vnLength) && isEmptyString(i.vnLengthHours) },

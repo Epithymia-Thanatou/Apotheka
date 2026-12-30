@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
-import { VN_STATUS_OPTIONS } from './types'
+import { GAME_STATUS_OPTIONS } from './types'
 import { planVndbImport, type VndbImportPlan, type VndbListEntry } from './utils/vndbList'
 import { t } from './i18n'
 
@@ -10,7 +10,7 @@ interface Props {
   onClose: () => void
 }
 
-const statusLabel = (v?: string) => VN_STATUS_OPTIONS.find((s) => s.value === v)?.label ?? ''
+const statusLabel = (v?: string) => GAME_STATUS_OPTIONS.find((s) => s.value === v)?.label ?? ''
 
 export default function VndbListImporter({ existingItems, onImport, onClose }: Props) {
   const [username, setUsername] = useState('')
@@ -61,10 +61,10 @@ export default function VndbListImporter({ existingItems, onImport, onClose }: P
                   <thead><tr><th>{t('Title')}</th><th>{t('Status')}</th><th>{t('Rating')}</th><th></th></tr></thead>
                   <tbody>
                     {plan.creates.map((it) => (
-                      <tr key={it.id}><td>{it.title}</td><td>{statusLabel(it.visualNovelStatus)}</td><td>{it.rating ? t('★ {rating}', { rating: it.rating }) : ''}</td><td>{t('New')}</td></tr>
+                      <tr key={it.id}><td>{it.title}</td><td>{statusLabel(it.gameStatus)}</td><td>{it.rating ? t('★ {rating}', { rating: it.rating }) : ''}</td><td>{t('New')}</td></tr>
                     ))}
                     {Array.from(plan.updates).map(([id, patch]) => (
-                      <tr key={id} className="dupe"><td>{titleById.get(id)}</td><td>{statusLabel(patch.visualNovelStatus)}</td><td>{patch.rating ? t('★ {rating}', { rating: patch.rating }) : ''}</td><td>{t('Update')}</td></tr>
+                      <tr key={id} className="dupe"><td>{titleById.get(id)}</td><td>{statusLabel(patch.gameStatus)}</td><td>{patch.rating ? t('★ {rating}', { rating: patch.rating }) : ''}</td><td>{t('Update')}</td></tr>
                     ))}
                   </tbody>
                 </table>

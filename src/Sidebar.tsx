@@ -1,5 +1,5 @@
 import type { Item, Collection } from './types'
-import { CATEGORIES } from './categories'
+import { visibleCategories } from './categories'
 import type { CategoryId } from './types/items'
 import {
   CategoryIcon, HomeIcon, CalendarIcon, InsightsIcon, SettingsIcon, DiceIcon,
@@ -65,10 +65,10 @@ export default function Sidebar(props: Props) {
   }, [onDropItemOnLibrary])
 
   const entries: { key: string; label: string; title: string; icon: ReactNode; active: boolean; count: number | null; onClick: () => void; dropId?: string }[] = [
-    ...CATEGORIES.filter((c) => !enabledCategories || enabledCategories.includes(c.id)).map((c) => {
-      const n = items.filter((i) => i.categoryId === c.id).length
+    ...visibleCategories().filter((c) => !enabledCategories || enabledCategories.includes(c.id)).map((c) => {
+      const n = items.filter((i) => i.categoryId === c.id || (c.id === 'videojuegos' && i.categoryId === 'visual_novels')).length
       return {
-        key: c.id, label: c.label, icon: <CategoryIcon id={c.id} />, active: isActiveLibrary(active, c.id), count: n,
+        key: c.id, label: c.label, icon: <CategoryIcon id={c.id} />, active: (isActiveLibrary(active, c.id) || (c.id === 'videojuegos' && isActiveLibrary(active, 'visual_novels'))), count: n,
         title: t('{label} — {n2}', { label: c.label, n2: plural(n, '{n} item', '{n} items') }),
         onClick: () => onOpenLibrary(c.id), dropId: onDropItemOnLibrary ? c.id : undefined,
       }

@@ -442,7 +442,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
   if (f.activeCategory === 'visual_novels') {
     return {
       ...base,
-      visualNovelStatus: f.visualNovelStatus,
+      gameStatus: f.gameStatus,
       vnDescription: f.vnDescription.trim() || undefined,
       devs: f.devs.length > 0 ? f.devs : undefined,
       publishers: f.publishers.length > 0 ? f.publishers : undefined,

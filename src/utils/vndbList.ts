@@ -1,4 +1,4 @@
-import type { AnyItem, VisualNovelStatus } from '../types'
+import type { AnyItem, GameStatus } from '../types'
 
 export interface VndbListEntry {
   id: string
@@ -16,20 +16,20 @@ export interface VndbListEntry {
   }
 }
 
-const LABEL_STATUS: Record<number, VisualNovelStatus> = {
-  1: 'playing', 2: 'completed', 3: 'paused', 4: 'dropped', 5: 'plan_to_play',
+const LABEL_STATUS: Record<number, GameStatus> = {
+  1: 'playing', 2: 'completed', 3: 'shelved', 4: 'dropped', 5: 'backlog',
 }
-const STATUS_PRIORITY: VisualNovelStatus[] = ['completed', 'playing', 'paused', 'dropped', 'plan_to_play']
+const STATUS_PRIORITY: GameStatus[] = ['completed', 'playing', 'shelved', 'dropped', 'backlog']
 
 export function isBlacklisted(entry: VndbListEntry): boolean {
   return (entry.labels ?? []).some((l) => l.id === 6)
 }
 
-export function statusFromLabels(entry: VndbListEntry): VisualNovelStatus {
+export function statusFromLabels(entry: VndbListEntry): GameStatus {
   const found = new Set((entry.labels ?? []).map((l) => LABEL_STATUS[l.id]).filter(Boolean))
   const status = STATUS_PRIORITY.find((s) => found.has(s))
   if (status) return status
-  return entry.vote ? 'completed' : 'plan_to_play'
+  return entry.vote ? 'completed' : 'backlog'
 }
 
 export function ratingFromVote(vote?: number | null): number | undefined {
@@ -42,7 +42,7 @@ export function vndbEntryFields(entry: VndbListEntry): Partial<AnyItem> {
   const hours = vn.length_minutes ? Math.round((vn.length_minutes / 60) * 10) / 10 : undefined
   const fields: Partial<AnyItem> = {
     vndbId: entry.id,
-    visualNovelStatus: statusFromLabels(entry),
+    gameStatus: statusFromLabels(entry),
     rating: ratingFromVote(entry.vote),
     startDate: entry.started ?? undefined,
     finishedAt: entry.finished ?? undefined,
@@ -72,8 +72,8 @@ export function planVndbImport(entries: VndbListEntry[], existing: AnyItem[], no
     const fields = vndbEntryFields(entry)
     const match = byId.get(entry.id) ?? byTitle.get(norm(entry.vn.title))
     if (match) {
-      const { visualNovelStatus, rating, startDate, finishedAt } = fields
-      const personal = Object.fromEntries(Object.entries({ vndbId: entry.id, visualNovelStatus, rating, startDate, finishedAt }).filter(([, v]) => v !== undefined))
+      const { gameStatus, rating, startDate, finishedAt } = fields
+      const personal = Object.fromEntries(Object.entries({ vndbId: entry.id, gameStatus, rating, startDate, finishedAt }).filter(([, v]) => v !== undefined))
       plan.updates.set(match.id, personal)
       return
     }

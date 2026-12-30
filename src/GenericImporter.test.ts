@@ -21,6 +21,6 @@ describe('CSV import into the collection libraries', () => {
   it('reads visual novel statuses into their own field', () => {
     const item = toItem(['Steins;Gate', 'Playing'], ['title', 'status'], 'visual_novels')
     expect(item?.mangaStatus).toBeUndefined()
-    expect(item?.visualNovelStatus).toBeDefined()
+    expect(item?.gameStatus).toBeDefined()
   })
 })

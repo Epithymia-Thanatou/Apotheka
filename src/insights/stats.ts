@@ -273,7 +273,7 @@ export function getTimeInvested(categoryId: string, list: Item[]): TimeInvested 
       const own = vnPlayMinutes(i.playTime)
       if (own > 0) return acc + own
       const len = parseFloat(String(i.vnLengthHours ?? ''))
-      return acc + (i.visualNovelStatus === 'completed' && len > 0 ? len * 60 : 0)
+      return acc + (i.gameStatus === 'completed' && len > 0 ? len * 60 : 0)
     }, 0)
   }
   return { categoryId, minutes: Math.round(minutes), units }

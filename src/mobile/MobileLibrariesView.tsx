@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CATEGORIES } from '../categories'
+import { visibleCategories } from '../categories'
 import { plural, t } from '../i18n'
 import { ArcadeIcon, GachaIcon, CalendarIcon, CategoryIcon, ChevronIcon, DiceIcon, InsightsIcon, MusicNoteIcon, SettingsIcon } from '../icons'
 import type { Item } from '../types'
@@ -21,7 +21,7 @@ interface Props {
 }
 
 export default function MobileLibrariesView(p: Props) {
-  const libraries = CATEGORIES.filter((c) => !p.enabledCategories || p.enabledCategories.includes(c.id))
+  const libraries = visibleCategories().filter((c) => !p.enabledCategories || p.enabledCategories.includes(c.id))
   const count = (id: string) => p.items.filter((i) => i.categoryId === id).length
 
   const tile = (key: string, icon: ReactNode, label: string, n: number, onClick: () => void) => (

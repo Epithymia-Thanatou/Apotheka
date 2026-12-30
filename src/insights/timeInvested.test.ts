@@ -27,7 +27,7 @@ describe('getTimeInvested', () => {
   })
 
   it('reads free-text visual novel play time and falls back to length when completed', () => {
-    const r = getTimeInvested('visual_novels', [item({ playTime: '12h 30m' }), item({ visualNovelStatus: 'completed', vnLengthHours: '20' })])
+    const r = getTimeInvested('visual_novels', [item({ playTime: '12h 30m' }), item({ gameStatus: 'completed', vnLengthHours: '20' })])
     expect(r.minutes).toBe(750 + 1200)
   })
 

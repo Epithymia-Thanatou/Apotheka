@@ -7,6 +7,7 @@ import {
 import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
 import { assetBasename } from '../utils/files'
 import { CATEGORIES } from '../categories'
+import { toGameStatus } from '../utils/vnStatus'
 
 export type SaveImage = (categoryId: string, kind: string, dataUrl: string, basename?: string) => Promise<string | null>
 
@@ -24,6 +25,8 @@ export async function migrateItems(list: AnyItem[], saveImage: SaveImage): Promi
       it = { ...it, categoryId: 'manga', comicType: it.categoryId } as typeof raw
       changed = true
     }
+    const converted = toGameStatus(it)
+    if (converted !== it) { it = converted; changed = true }
     const cover = await persist(it.cover, it.categoryId, 'cover', assetBasename(it.title, 'cover'))
     const bannerImage = await persist(it.bannerImage, it.categoryId, 'banner', assetBasename(it.title, 'banner'))
     const bannerImage2 = await persist(it.bannerImage2, it.categoryId, 'banner', assetBasename(it.title, 'banner', 2))

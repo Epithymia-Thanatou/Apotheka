@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void
 }
 
-interface VndbVnHit {
+export interface VndbVnHit {
   id: string
   title: string
   alttitle?: string
@@ -74,15 +74,15 @@ interface VndbReleaseHit {
   producers?: { id: string; name: string; original?: string; developer?: boolean; publisher?: boolean }[]
 }
 
-const LENGTH_MAP: Record<number, VnLength> = {
+export const LENGTH_MAP: Record<number, VnLength> = {
   1: 'very_short', 2: 'short', 3: 'medium', 4: 'long', 5: 'very_long',
 }
 
-const DEVSTATUS_MAP: Record<number, VnDevStatus> = {
+export const DEVSTATUS_MAP: Record<number, VnDevStatus> = {
   0: 'finished', 1: 'in_development', 2: 'cancelled',
 }
 
-function stripBBCode(v?: string): string | undefined {
+export function stripBBCode(v?: string): string | undefined {
   if (!v) return undefined
   return v
     .replace(/\[url=[^\]]*\]/gi, '').replace(/\[\/url\]/gi, '')
@@ -91,7 +91,7 @@ function stripBBCode(v?: string): string | undefined {
     .trim()
 }
 
-function pickTags(hit: VndbVnHit): string[] {
+export function pickTags(hit: VndbVnHit): string[] {
   const raw = hit.tags ?? []
   return raw
     .filter((t) => t.category === 'cont' && t.spoiler === 0 && t.rating >= 2)
@@ -110,7 +110,7 @@ function mapStaffRole(role: string): VnStaffRole {
   return 'other'
 }
 
-function toStaff(hit: VndbVnHit): VnStaffMember[] {
+export function toStaff(hit: VndbVnHit): VnStaffMember[] {
   const raw = hit.staff ?? []
   const filtered = raw.filter((s) => s.role.toLowerCase() !== 'staff')
   const seen = new Set<string>()

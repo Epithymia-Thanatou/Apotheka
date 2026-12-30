@@ -1,7 +1,7 @@
 import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
-import { assetSrc, vnLangFlag, vnLangLabel, VN_LENGTH_OPTIONS, VN_STATUS_OPTIONS, VN_DEV_STATUS_OPTIONS, VN_STAFF_ROLE_OPTIONS, VN_CHARACTER_ROLE_OPTIONS } from './types'
+import { assetSrc, vnLangFlag, vnLangLabel, VN_LENGTH_OPTIONS, GAME_STATUS_OPTIONS, VN_DEV_STATUS_OPTIONS, VN_STAFF_ROLE_OPTIONS, VN_CHARACTER_ROLE_OPTIONS } from './types'
 import type { Item, AnyItem, VnItem, Collection, VnStaffRole } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import { formatDay } from './utils/format'
@@ -28,7 +28,7 @@ interface Props {
   onPatch?: (patch: Partial<VnItem>) => void
 }
 
-const STATUS_LABEL = (v?: string): string => VN_STATUS_OPTIONS.find((s) => s.value === v)?.label ?? ''
+const STATUS_LABEL = (v?: string): string => GAME_STATUS_OPTIONS.find((s) => s.value === v)?.label ?? ''
 const LENGTH_LABEL = (v?: string): string => VN_LENGTH_OPTIONS.find((s) => s.value === v)?.label ?? ''
 const DEVSTATUS_LABEL = (v?: string): string => VN_DEV_STATUS_OPTIONS.find((s) => s.value === v)?.label ?? ''
 const STAFF_ROLE_LABEL = (v: VnStaffRole): string => VN_STAFF_ROLE_OPTIONS.find((r) => r.value === v)?.label ?? v
@@ -73,7 +73,7 @@ export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, o
   return (
     <DetailShell
       item={item}
-      chips={[customStatusName ?? STATUS_LABEL(item.visualNovelStatus), item.nsfw ? '18+' : null, item.vnLength ? LENGTH_LABEL(item.vnLength) : null, releaseYearOnly]}
+      chips={[customStatusName ?? STATUS_LABEL(item.gameStatus ?? 'backlog'), item.nsfw ? '18+' : null, item.vnLength ? LENGTH_LABEL(item.vnLength) : null, releaseYearOnly]}
       subtitle={item.vnAliases && item.vnAliases.length > 0 ? item.vnAliases.join(' · ') : undefined}
       meta={item.devs && item.devs.length > 0 ? item.devs.join(', ') : undefined}
       stats={[

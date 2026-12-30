@@ -48,7 +48,7 @@ export default function BulkActionBar({
 
   const statusOptions = (() => {
     if (!singleCategory) return null
-    if (singleCategory === 'videojuegos') return GAME_STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label, apply: () => onApplyStatus(() => ({ gameStatus: s.value as GameStatus })) }))
+    if (singleCategory === 'videojuegos' || singleCategory === 'visual_novels') return GAME_STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label, apply: () => onApplyStatus(() => ({ gameStatus: s.value as GameStatus })) }))
     if (singleCategory === 'series') return SERIES_STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label, apply: () => onApplyStatus(() => ({ seriesStatus: s.value as SeriesStatus })) }))
     if (isAnimeLikeCategory(singleCategory)) return ANIME_STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label, apply: () => onApplyStatus(() => ({ watchStatus: s.value as AnimeStatus })) }))
     if (isMangaLike(singleCategory)) return MANGA_STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label, apply: () => onApplyStatus(() => ({ mangaStatus: s.value as MangaStatus })) }))

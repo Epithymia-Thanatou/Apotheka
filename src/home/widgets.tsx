@@ -26,7 +26,6 @@ function inProgressLabel(it: Item): string | null {
   if (it.seriesStatus === 'watching') return t('Watching')
   if (it.mangaStatus === 'reading') return t('Reading')
   if (it.bookStatus === 'reading') return t('Reading')
-  if (it.visualNovelStatus === 'playing') return t('Playing')
   return null
 }
 function parseISODate(s?: string): Date | null {
@@ -223,7 +222,7 @@ function isBacklogItem(it: Item): boolean {
   if (it.seriesStatus === 'plan_to_watch') return true
   if (it.mangaStatus === 'plan_to_read') return true
   if (it.bookStatus === 'plan_to_read') return true
-  if (it.visualNovelStatus === 'plan_to_play') return true
+  if ((it.categoryId === 'visual_novels' && (it.gameStatus ?? 'backlog') === 'backlog')) return true
   return false
 }
 
@@ -598,7 +597,7 @@ function totalHoursLogged(items: Item[]): number {
     const epDur = parseInt(it.episodeDuration ?? '', 10)
     if (!isNaN(epW) && !isNaN(epDur) && epW > 0 && epDur > 0) mins += epW * epDur
     const vnH = typeof it.vnLengthHours === 'number' ? it.vnLengthHours : parseFloat(String(it.vnLengthHours ?? ''))
-    if (!isNaN(vnH) && vnH > 0 && it.visualNovelStatus === 'completed') mins += vnH * 60
+    if (!isNaN(vnH) && vnH > 0 && it.gameStatus === 'completed') mins += vnH * 60
   }
   return Math.round(mins / 60)
 }
