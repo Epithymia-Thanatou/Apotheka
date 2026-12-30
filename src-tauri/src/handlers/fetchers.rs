@@ -733,16 +733,15 @@ pub async fn igdb_search(
 ) -> Result<Value, ()> {
     if term.trim().is_empty() { return Ok(err("Missing search term")); }
     let key = term.clone();
-    let result = cached_search(&state, "igdb", &key, || async {
+    let result = cached_search(&state, "igdb-v2", &key, || async {
         let client = get_http_client(&state);
         let token = match ensure_igdb_token(&clientId, &clientSecret, &client).await {
             Ok(t) => t,
             Err(e) => return err(e),
         };
         let safe_term = term.trim().replace('"', "\\\"");
-        let body = format!("search \"{safe_term}\"; fields {IGDB_FIELDS}; limit 40;");
         let auth = format!("Bearer {token}");
-        let opts = ProxyJsonOptions {
+        let query = |body: String| ProxyJsonOptions {
             method: Method::POST,
             headers: vec![
                 ("Client-ID", clientId.as_str()),
@@ -752,10 +751,28 @@ pub async fn igdb_search(
             body: Some(body),
             http_error_prefix: "IGDB HTTP",
         };
-        match proxy_json(&client, "https://api.igdb.com/v4/games", opts).await {
-            Ok(v) => ok(v),
-            Err(e) => err(e),
+        let url = "https://api.igdb.com/v4/games";
+        let body = format!("search \"{safe_term}\"; fields {IGDB_FIELDS}; limit 40;");
+        let mut found = match proxy_json(&client, url, query(body)).await {
+            Ok(v) => v,
+            Err(e) => return err(e),
+        };
+        // IGDB's text search can miss titles made of common words, so also ask by name.
+        if let Some(list) = found.as_array_mut() {
+            let wanted = term.trim().to_lowercase();
+            let has_name = list.iter().any(|g| {
+                g.get("name").and_then(Value::as_str).is_some_and(|n| n.to_lowercase() == wanted)
+            });
+            if !has_name {
+                let body = format!("fields {IGDB_FIELDS}; where name ~ \"{safe_term}\"; limit 10;");
+                if let Ok(Value::Array(mut named)) = proxy_json(&client, url, query(body)).await {
+                    named.retain(|g| !list.iter().any(|x| x.get("id") == g.get("id")));
+                    named.append(list);
+                    *list = named;
+                }
+            }
         }
+        ok(found)
     })
     .await;
     Ok(result)
