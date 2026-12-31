@@ -42,6 +42,12 @@ function positionalToNamed(channel: string, args: unknown[]): Record<string, unk
 
 export async function installIpcShim(): Promise<void> {
   if (!isTauriHost()) {
+    if ((window as Window & { desktop?: { electron: boolean } }).desktop?.electron) {
+      // Electron serves library images from its own protocols.
+      tauriAssetsRoot = 'assets'
+      convertFileSrcFn = (p, protocol = 'omnio-asset') =>
+        `${protocol}://local/${p.replace(/^assets\//, '').split('/').map(encodeURIComponent).join('/')}`
+    }
     if (!(window as Window & { ipcRenderer?: unknown }).ipcRenderer) {
       installBrowserFallback()
     }

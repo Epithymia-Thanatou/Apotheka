@@ -17,7 +17,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "i18n:report": "node scripts/i18n-report.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "electron:dev": "node scripts/electron.mjs dev",
+    "electron:start": "npm run renderer:build && node scripts/electron.mjs start"
   },
   "dependencies": {
     "@esotericsoftware/spine-player": "~4.2.120",
@@ -27,6 +29,7 @@
     "@xyflow/react": "^12.12.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "sharp": "^0.35.6",
     "spine-player-40": "npm:@esotericsoftware/spine-player@^4.0.31",
     "spine-player-41": "npm:@esotericsoftware/spine-player@^4.1.56",
     "undici": "^6.28.0",
@@ -35,12 +38,15 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^20.19.43",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",
     "@typescript-eslint/eslint-plugin": "^7.1.1",
     "@typescript-eslint/parser": "^7.1.1",
     "@vitejs/plugin-react": "^4.2.1",
     "@vitest/coverage-v8": "^4.1.10",
+    "electron": "^45.8.3",
+    "esbuild": "^0.28.2",
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
@@ -48,5 +54,6 @@
     "typescript": "^5.2.2",
     "vite": "^5.1.6",
     "vitest": "^4.1.10"
-  }
+  },
+  "main": "dist-electron/main.cjs"
 }
