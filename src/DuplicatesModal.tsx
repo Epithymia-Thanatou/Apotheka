@@ -3,7 +3,7 @@ import type { Item } from './types'
 import { assetSrc } from './types'
 import { CATEGORIES } from './categories'
 import { locale, t } from './i18n'
-import { TitleIndex, titleKeys } from './utils/similarTitles'
+import { TitleIndex, genericNames, titleKeys } from './utils/similarTitles'
 
 interface Props {
   items: Item[]
@@ -25,13 +25,14 @@ function findDuplicates(items: Item[], onDone: (pairs: Pair[]) => void): () => v
   const pairs: Pair[] = []
   let next = 0
   let timer = 0
+  const generic = genericNames(items)
   const step = () => {
     const start = Date.now()
     while (next < items.length && Date.now() - start < 30) {
       const item = items[next++]
       let group = indexes.get(item.categoryId)
       if (!group) indexes.set(item.categoryId, group = { index: new TitleIndex(), items: [] })
-      const keys = titleKeys(item)
+      const keys = titleKeys(item, generic)
       for (const [i, ratio] of group.index.search(keys)) pairs.push({ a: group.items[i], b: item, ratio })
       group.index.add(keys)
       group.items.push(item)
